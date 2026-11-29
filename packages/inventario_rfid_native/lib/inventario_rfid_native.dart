@@ -8,7 +8,9 @@ export 'src/plataforma_api.g.dart'
         EstadoNfcMsg,
         ErroGravacaoMsg,
         FormatoCodigoMsg,
+        LeituraDataWedgeMsg,
         LeituraDeCodigoMsg,
+        LoteDataWedgeMsg,
         ResultadoGravacaoMsg,
         StatusPermissaoMsg,
         TagNfcMsg;

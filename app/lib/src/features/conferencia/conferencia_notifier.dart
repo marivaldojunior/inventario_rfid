@@ -6,6 +6,7 @@ import 'package:inventario_rfid_native/inventario_rfid_native.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../infra/camera_nativa.dart';
+import '../../infra/leitor_datawedge.dart';
 
 /// Sala com a lista de itens esperados.
 ///
@@ -70,6 +71,10 @@ enum FonteDeItens {
 
   /// Câmera: códigos de barras e QR Codes das etiquetas de patrimônio.
   camera,
+
+  /// Coletor Zebra com o DataWedge (Fase 3): RFID UHF em massa e o scanner
+  /// de código de barras do aparelho.
+  dataWedge,
 }
 
 /// Fonte escolhida na tela inicial.
@@ -90,6 +95,18 @@ final leitorDaCameraProvider = Provider<LeitorDeTags>(
   (ref) => LeitorDeTagsDaCamera(),
 );
 
+/// Leitor do coletor Zebra. Nos testes, troque por um fake ou por um
+/// `LeitorDeTagsDataWedge` com uma `PlataformaNativa` falsa.
+final leitorDataWedgeProvider = Provider<LeitorDeTags>(
+  (ref) => LeitorDeTagsDataWedge(),
+);
+
+/// Se o aparelho tem o DataWedge. A resposta não muda enquanto o app roda,
+/// então o provider guarda o valor. Nos testes, troque com `overrideWith`.
+final dataWedgeDisponivelProvider = FutureProvider<bool>(
+  (ref) => dataWedgeDisponivel(),
+);
+
 /// Preview da câmera. Nos testes, troque por um widget simples: o
 /// `AndroidView` real não roda no ambiente de teste do Flutter.
 final previewDaCameraProvider = Provider<Widget>(
@@ -104,8 +121,8 @@ final permissaoDaCameraProvider = Provider<PermissaoDaCamera>(
 /// Cria o leitor de tags de uma sala, conforme a fonte escolhida.
 ///
 /// A conferência não sabe de onde vêm as leituras: ela só conhece a
-/// interface `LeitorDeTags` do `_core`. A Fase 3 adiciona o coletor RFID real
-/// aqui, sem mudar o notifier nem a tela.
+/// interface `LeitorDeTags` do `_core`. A Fase 3 adicionou o coletor Zebra
+/// aqui, sem mudar o notifier.
 final fabricaDeLeitorProvider =
     Provider<LeitorDeTags Function(Sala sala, FonteDeItens fonte)>(
       (ref) =>
@@ -114,6 +131,7 @@ final fabricaDeLeitorProvider =
               presentes: sala.presentesNaSimulacao,
             ),
             FonteDeItens.camera => ref.read(leitorDaCameraProvider),
+            FonteDeItens.dataWedge => ref.read(leitorDataWedgeProvider),
           },
     );
 

@@ -301,6 +301,131 @@ class ResultadoGravacaoMsg {
   }
 }
 
+/// Uma Intent de saída do DataWedge, com os extras crus.
+///
+/// O Kotlin não separa os EPCs, não normaliza e não remove duplicados: o
+/// Dart decide o que os dados significam (veja `interpretarDataWedge` no
+/// `_core` e o ADR 0003).
+class LeituraDataWedgeMsg {
+  LeituraDataWedgeMsg({
+    this.source,
+    this.labelType,
+    this.dataString,
+    required this.decodeData,
+    required this.timestampMs,
+  });
+
+  /// Extra `com.symbol.datawedge.source`: `scanner`, `rfid`, `msr`...
+  String? source;
+
+  /// Extra `com.symbol.datawedge.label_type`, por exemplo `LABEL-TYPE-EAN13`.
+  String? labelType;
+
+  /// Extra `com.symbol.datawedge.data_string`. No RFID, pode ter vários EPCs
+  /// separados por quebra de linha.
+  String? dataString;
+
+  /// Extra `com.symbol.datawedge.decode_data` (`List<byte[]>`). Fica vazio
+  /// quando a Intent não tem o extra (por exemplo, no `adb shell am
+  /// broadcast`).
+  List<Uint8List> decodeData;
+
+  /// Quando o Kotlin recebeu a Intent.
+  int timestampMs;
+
+  List<Object?> _toList() {
+    return <Object?>[source, labelType, dataString, decodeData, timestampMs];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static LeituraDataWedgeMsg decode(Object result) {
+    result as List<Object?>;
+    return LeituraDataWedgeMsg(
+      source: result[0] as String?,
+      labelType: result[1] as String?,
+      dataString: result[2] as String?,
+      decodeData: (result[3]! as List<Object?>).cast<Uint8List>(),
+      timestampMs: result[4]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! LeituraDataWedgeMsg || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(source, other.source) &&
+        _deepEquals(labelType, other.labelType) &&
+        _deepEquals(dataString, other.dataString) &&
+        _deepEquals(decodeData, other.decodeData) &&
+        _deepEquals(timestampMs, other.timestampMs);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'LeituraDataWedgeMsg(source: $source, labelType: $labelType, dataString: $dataString, decodeData: $decodeData, timestampMs: $timestampMs)';
+  }
+}
+
+/// As Intents que chegaram numa janela de tempo curta (veja
+/// `AgrupadorPorJanela` no Kotlin).
+///
+/// O lote fica numa classe, e não num `List` direto no `@EventChannelApi`:
+/// assim o contrato pode ganhar campos (por exemplo, quantas Intents o Kotlin
+/// descartou) sem quebrar o tipo do stream.
+class LoteDataWedgeMsg {
+  LoteDataWedgeMsg({required this.leituras});
+
+  List<LeituraDataWedgeMsg> leituras;
+
+  List<Object?> _toList() {
+    return <Object?>[leituras];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static LoteDataWedgeMsg decode(Object result) {
+    result as List<Object?>;
+    return LoteDataWedgeMsg(
+      leituras: (result[0]! as List<Object?>).cast<LeituraDataWedgeMsg>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! LoteDataWedgeMsg || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(leituras, other.leituras);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'LoteDataWedgeMsg(leituras: $leituras)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -329,6 +454,12 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ResultadoGravacaoMsg) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
+    } else if (value is LeituraDataWedgeMsg) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    } else if (value is LoteDataWedgeMsg) {
+      buffer.putUint8(137);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -355,6 +486,10 @@ class _PigeonCodec extends StandardMessageCodec {
         return TagNfcMsg.decode(readValue(buffer)!);
       case 135:
         return ResultadoGravacaoMsg.decode(readValue(buffer)!);
+      case 136:
+        return LeituraDataWedgeMsg.decode(readValue(buffer)!);
+      case 137:
+        return LoteDataWedgeMsg.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -556,6 +691,66 @@ class PlataformaHostApi {
       isNullValid: true,
     );
   }
+
+  /// `true` quando o pacote `com.symbol.datawedge` está instalado (coletor
+  /// Zebra).
+  Future<bool> dataWedgeDisponivel() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.dataWedgeDisponivel$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Configura o perfil do DataWedge (só na primeira vez) e liga o gatilho
+  /// do RFID por software.
+  Future<void> iniciarLeituraDataWedge() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.iniciarLeituraDataWedge$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Desliga os gatilhos por software do RFID e do scanner.
+  Future<void> pararLeituraDataWedge() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.pararLeituraDataWedge$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
 }
 
 /// Fluxos do Kotlin para o Dart.
@@ -596,5 +791,26 @@ Stream<LeituraDeCodigoMsg> codigos({String instanceName = ''}) {
   );
   return codigosChannel.receiveBroadcastStream().map((dynamic event) {
     return event as LeituraDeCodigoMsg;
+  });
+}
+
+/// Intents do DataWedge, agrupadas em lotes pelo Kotlin.
+///
+/// Returns a broadcast [Stream] of events from the `lotesDataWedge` event channel.
+///
+/// Each call to this method creates a new [EventChannel], so it should
+/// not be called multiple times for the same `instanceName`. To deliver
+/// events to multiple listeners, call this method once and listen to the
+/// returned broadcast stream multiple times instead.
+Stream<LoteDataWedgeMsg> lotesDataWedge({String instanceName = ''}) {
+  if (instanceName.isNotEmpty) {
+    instanceName = '.$instanceName';
+  }
+  final EventChannel lotesDataWedgeChannel = EventChannel(
+    'dev.flutter.pigeon.inventario_rfid_native.PlataformaEventApi.lotesDataWedge$instanceName',
+    pigeonMethodCodec,
+  );
+  return lotesDataWedgeChannel.receiveBroadcastStream().map((dynamic event) {
+    return event as LoteDataWedgeMsg;
   });
 }

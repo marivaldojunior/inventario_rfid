@@ -94,6 +94,51 @@ class ResultadoGravacaoMsg {
   String? detalhe;
 }
 
+/// Uma Intent de saída do DataWedge, com os extras crus.
+///
+/// O Kotlin não separa os EPCs, não normaliza e não remove duplicados: o
+/// Dart decide o que os dados significam (veja `interpretarDataWedge` no
+/// `_core` e o ADR 0003).
+class LeituraDataWedgeMsg {
+  LeituraDataWedgeMsg({
+    required this.timestampMs,
+    required this.decodeData,
+    this.source,
+    this.labelType,
+    this.dataString,
+  });
+
+  /// Extra `com.symbol.datawedge.source`: `scanner`, `rfid`, `msr`...
+  String? source;
+
+  /// Extra `com.symbol.datawedge.label_type`, por exemplo `LABEL-TYPE-EAN13`.
+  String? labelType;
+
+  /// Extra `com.symbol.datawedge.data_string`. No RFID, pode ter vários EPCs
+  /// separados por quebra de linha.
+  String? dataString;
+
+  /// Extra `com.symbol.datawedge.decode_data` (`List<byte[]>`). Fica vazio
+  /// quando a Intent não tem o extra (por exemplo, no `adb shell am
+  /// broadcast`).
+  List<Uint8List> decodeData;
+
+  /// Quando o Kotlin recebeu a Intent.
+  int timestampMs;
+}
+
+/// As Intents que chegaram numa janela de tempo curta (veja
+/// `AgrupadorPorJanela` no Kotlin).
+///
+/// O lote fica numa classe, e não num `List` direto no `@EventChannelApi`:
+/// assim o contrato pode ganhar campos (por exemplo, quantas Intents o Kotlin
+/// descartou) sem quebrar o tipo do stream.
+class LoteDataWedgeMsg {
+  LoteDataWedgeMsg({required this.leituras});
+
+  List<LeituraDataWedgeMsg> leituras;
+}
+
 /// Métodos que o Dart chama no Kotlin. Cada fase adiciona métodos aqui.
 @HostApi()
 abstract class PlataformaHostApi {
@@ -120,6 +165,17 @@ abstract class PlataformaHostApi {
   void pausarCamera();
 
   void retomarCamera();
+
+  /// `true` quando o pacote `com.symbol.datawedge` está instalado (coletor
+  /// Zebra).
+  bool dataWedgeDisponivel();
+
+  /// Configura o perfil do DataWedge (só na primeira vez) e liga o gatilho
+  /// do RFID por software.
+  void iniciarLeituraDataWedge();
+
+  /// Desliga os gatilhos por software do RFID e do scanner.
+  void pararLeituraDataWedge();
 }
 
 /// Fluxos do Kotlin para o Dart.
@@ -129,4 +185,7 @@ abstract class PlataformaEventApi {
 
   /// Códigos de barras e QR Codes lidos pela câmera.
   LeituraDeCodigoMsg codigos();
+
+  /// Intents do DataWedge, agrupadas em lotes pelo Kotlin.
+  LoteDataWedgeMsg lotesDataWedge();
 }

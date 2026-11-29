@@ -7,6 +7,12 @@ import 'conferencia.dart';
 /// os dois mostra quantas leituras eram repetidas, um número útil para
 /// calibrar a potência da antena na Fase 3 (potência alta demais lê tags de
 /// outras salas; baixa demais perde tags).
+///
+/// A sessão é a **única** regra de duplicados do app (ADR 0003): uma tag lida
+/// de novo na mesma sessão não conta 2 vezes, venha ela no mesmo lote, em
+/// outro lote ou de outra fonte. O Kotlin e os adaptadores não removem
+/// repetidos. Eles só normalizam o código (veja `normalizarEpc`), para que a
+/// mesma tag tenha sempre o mesmo texto.
 final class SessaoDeConferencia {
   SessaoDeConferencia({required this.sala, required this.esperados});
 

@@ -13,8 +13,11 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
  * - [PlataformaHostApi] (Pigeon): métodos que o Dart chama.
  * - [TagsNfcStreamHandler] (Pigeon, EventChannel): tags lidas para o Dart.
  * - [CodigosStreamHandler] e [CameraPreviewFactory]: códigos lidos pela câmera.
+ * - [LotesDataWedgeStreamHandler] e [ControladorDataWedge]: leitura em massa
+ *   pelo DataWedge dos coletores Zebra (RFID e código de barras), em lotes.
  * - [ActivityAware]: o Reader Mode do NFC precisa da Activity em primeiro
- *   plano. O plugin repassa a Activity para o [ControladorNfc].
+ *   plano. O plugin repassa a Activity para o [ControladorNfc] e para o
+ *   [ControladorDataWedge] (que segue o `onStart`/`onStop` dela).
  *
  * O plugin só traduz chamadas. A lógica do NFC fica no [ControladorNfc], e o
  * significado dos dados (qual sala é a tag) fica no Dart.
@@ -23,16 +26,20 @@ class InventarioRfidNativePlugin : FlutterPlugin, ActivityAware, PlataformaHostA
 
     private val emissor = EmissorDeTags()
     private val emissorDeCodigos = EmissorDeCodigos()
+    private val emissorDataWedge = EmissorDeLotesDataWedge()
     private val permissao = PermissaoCameraHandler()
     private lateinit var contexto: Context
     private lateinit var nfc: ControladorNfc
     private lateinit var analisador: AnalisadorDeCodigos
     private lateinit var camera: CameraController
+    private lateinit var dataWedge: ControladorDataWedge
     private var activityBinding: ActivityPluginBinding? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         contexto = binding.applicationContext
         nfc = ControladorNfc(contexto, emissor::emitir)
+        dataWedge = ControladorDataWedge(contexto, emissorDataWedge::emitir)
+        emissorDataWedge.aoMudarOuvinte = dataWedge::aoMudarOuvinte
         analisador = AnalisadorDeCodigos(emissorDeCodigos::emitir)
         camera = CameraController(
             contexto,
@@ -43,6 +50,7 @@ class InventarioRfidNativePlugin : FlutterPlugin, ActivityAware, PlataformaHostA
         PlataformaHostApi.setUp(binding.binaryMessenger, this)
         TagsNfcStreamHandler.register(binding.binaryMessenger, emissor)
         CodigosStreamHandler.register(binding.binaryMessenger, emissorDeCodigos)
+        LotesDataWedgeStreamHandler.register(binding.binaryMessenger, emissorDataWedge)
         binding.platformViewRegistry.registerViewFactory(
             CameraPreviewFactory.VIEW_TYPE,
             CameraPreviewFactory(camera),
@@ -54,27 +62,32 @@ class InventarioRfidNativePlugin : FlutterPlugin, ActivityAware, PlataformaHostA
         nfc.desanexar(cancelarPendente = true)
         camera.liberar()
         analisador.fechar()
+        dataWedge.liberar()
     }
 
     // ---- ActivityAware ---------------------------------------------------------------
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         nfc.anexar(binding.activity)
+        dataWedge.anexar(binding.activity)
         anexarCamera(binding)
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
         nfc.desanexar(cancelarPendente = false)
+        dataWedge.desanexar()
         desanexarCamera()
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
         nfc.anexar(binding.activity)
+        dataWedge.anexar(binding.activity)
         anexarCamera(binding)
     }
 
     override fun onDetachedFromActivity() {
         nfc.desanexar(cancelarPendente = true)
+        dataWedge.desanexar()
         desanexarCamera()
     }
 
@@ -116,6 +129,36 @@ class InventarioRfidNativePlugin : FlutterPlugin, ActivityAware, PlataformaHostA
 
     override fun retomarCamera() {
         analisador.pausado = false
+    }
+
+    override fun dataWedgeDisponivel(): Boolean = dataWedge.disponivel()
+
+    override fun iniciarLeituraDataWedge() = dataWedge.iniciarLeitura()
+
+    override fun pararLeituraDataWedge() = dataWedge.pararLeitura()
+}
+
+/**
+ * Guarda o sink do EventChannel dos lotes do DataWedge e avisa o
+ * [ControladorDataWedge] quando o Dart começa ou para de escutar. Sem ouvinte,
+ * o receiver nem fica registrado.
+ */
+internal class EmissorDeLotesDataWedge : LotesDataWedgeStreamHandler() {
+    private var sink: PigeonEventSink<LoteDataWedgeMsg>? = null
+    var aoMudarOuvinte: (Boolean) -> Unit = {}
+
+    override fun onListen(p0: Any?, sink: PigeonEventSink<LoteDataWedgeMsg>) {
+        this.sink = sink
+        aoMudarOuvinte(true)
+    }
+
+    override fun onCancel(p0: Any?) {
+        sink = null
+        aoMudarOuvinte(false)
+    }
+
+    fun emitir(lote: LoteDataWedgeMsg) {
+        sink?.success(lote)
     }
 }
 

@@ -6,7 +6,7 @@ import 'package:inventario_rfid_native/inventario_rfid_native.dart';
 ///
 /// Esta é a vantagem da interface do `_core`: a conferência, a sessão e a
 /// tela não mudam. Só a fábrica do leitor escolhe entre o simulador RFID e a
-/// câmera (e, na Fase 3, o coletor com DataWedge).
+/// câmera (e, desde a Fase 3, o coletor Zebra com o DataWedge).
 ///
 /// Cada aparição vira um lote de 1 leitura. A câmera lê poucos códigos por
 /// segundo, então juntar em lotes (como o RFID precisa) não traz ganho aqui.

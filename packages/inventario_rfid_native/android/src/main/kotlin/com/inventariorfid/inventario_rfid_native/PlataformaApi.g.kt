@@ -412,6 +412,125 @@ data class ResultadoGravacaoMsg (
     return "ResultadoGravacaoMsg(erro=$erro, uid=${uid?.contentToString()}, detalhe=$detalhe)"
   }
 }
+
+/**
+ * Uma Intent de saída do DataWedge, com os extras crus.
+ *
+ * O Kotlin não separa os EPCs, não normaliza e não remove duplicados: o
+ * Dart decide o que os dados significam (veja `interpretarDataWedge` no
+ * `_core` e o ADR 0003).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class LeituraDataWedgeMsg (
+  /** Extra `com.symbol.datawedge.source`: `scanner`, `rfid`, `msr`... */
+  val source: String? = null,
+  /** Extra `com.symbol.datawedge.label_type`, por exemplo `LABEL-TYPE-EAN13`. */
+  val labelType: String? = null,
+  /**
+   * Extra `com.symbol.datawedge.data_string`. No RFID, pode ter vários EPCs
+   * separados por quebra de linha.
+   */
+  val dataString: String? = null,
+  /**
+   * Extra `com.symbol.datawedge.decode_data` (`List<byte[]>`). Fica vazio
+   * quando a Intent não tem o extra (por exemplo, no `adb shell am
+   * broadcast`).
+   */
+  val decodeData: List<ByteArray>,
+  /** Quando o Kotlin recebeu a Intent. */
+  val timestampMs: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): LeituraDataWedgeMsg {
+      val source = pigeonVar_list[0] as String?
+      val labelType = pigeonVar_list[1] as String?
+      val dataString = pigeonVar_list[2] as String?
+      val decodeData = pigeonVar_list[3] as List<ByteArray>
+      val timestampMs = pigeonVar_list[4] as Long
+      return LeituraDataWedgeMsg(source, labelType, dataString, decodeData, timestampMs)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      source,
+      labelType,
+      dataString,
+      decodeData,
+      timestampMs,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as LeituraDataWedgeMsg
+    return PlataformaApiPigeonUtils.deepEquals(this.source, other.source) && PlataformaApiPigeonUtils.deepEquals(this.labelType, other.labelType) && PlataformaApiPigeonUtils.deepEquals(this.dataString, other.dataString) && PlataformaApiPigeonUtils.deepEquals(this.decodeData, other.decodeData) && PlataformaApiPigeonUtils.deepEquals(this.timestampMs, other.timestampMs)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.source)
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.labelType)
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.dataString)
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.decodeData)
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.timestampMs)
+    return result
+  }
+  override fun toString(): String {
+    return "LeituraDataWedgeMsg(source=$source, labelType=$labelType, dataString=$dataString, decodeData=$decodeData, timestampMs=$timestampMs)"
+  }
+}
+
+/**
+ * As Intents que chegaram numa janela de tempo curta (veja
+ * `AgrupadorPorJanela` no Kotlin).
+ *
+ * O lote fica numa classe, e não num `List` direto no `@EventChannelApi`:
+ * assim o contrato pode ganhar campos (por exemplo, quantas Intents o Kotlin
+ * descartou) sem quebrar o tipo do stream.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class LoteDataWedgeMsg (
+  val leituras: List<LeituraDataWedgeMsg>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): LoteDataWedgeMsg {
+      val leituras = pigeonVar_list[0] as List<LeituraDataWedgeMsg>
+      return LoteDataWedgeMsg(leituras)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      leituras,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as LoteDataWedgeMsg
+    return PlataformaApiPigeonUtils.deepEquals(this.leituras, other.leituras)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.leituras)
+    return result
+  }
+  override fun toString(): String {
+    return "LoteDataWedgeMsg(leituras=$leituras)"
+  }
+}
 private open class PlataformaApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -450,6 +569,16 @@ private open class PlataformaApiPigeonCodec : StandardMessageCodec() {
           ResultadoGravacaoMsg.fromList(it)
         }
       }
+      136.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          LeituraDataWedgeMsg.fromList(it)
+        }
+      }
+      137.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          LoteDataWedgeMsg.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -483,6 +612,14 @@ private open class PlataformaApiPigeonCodec : StandardMessageCodec() {
         stream.write(135)
         writeValue(stream, value.toList())
       }
+      is LeituraDataWedgeMsg -> {
+        stream.write(136)
+        writeValue(stream, value.toList())
+      }
+      is LoteDataWedgeMsg -> {
+        stream.write(137)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -512,6 +649,18 @@ interface PlataformaHostApi {
   /** Para de analisar os frames da câmera. O preview continua. */
   fun pausarCamera()
   fun retomarCamera()
+  /**
+   * `true` quando o pacote `com.symbol.datawedge` está instalado (coletor
+   * Zebra).
+   */
+  fun dataWedgeDisponivel(): Boolean
+  /**
+   * Configura o perfil do DataWedge (só na primeira vez) e liga o gatilho
+   * do RFID por software.
+   */
+  fun iniciarLeituraDataWedge()
+  /** Desliga os gatilhos por software do RFID e do scanner. */
+  fun pararLeituraDataWedge()
 
   companion object {
     /** The codec used by PlataformaHostApi. */
@@ -670,6 +819,53 @@ interface PlataformaHostApi {
           channel.setMessageHandler(null)
         }
       }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.dataWedgeDisponivel$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.dataWedgeDisponivel())
+            } catch (exception: Throwable) {
+              PlataformaApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.iniciarLeituraDataWedge$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.iniciarLeituraDataWedge()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlataformaApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.pararLeituraDataWedge$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.pararLeituraDataWedge()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlataformaApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
     }
   }
 }
@@ -741,6 +937,23 @@ abstract class CodigosStreamHandler : PlataformaApiPigeonEventChannelWrapper<Lei
   }
 // Implement methods from PlataformaApiPigeonEventChannelWrapper
 override fun onListen(p0: Any?, sink: PigeonEventSink<LeituraDeCodigoMsg>) {}
+
+override fun onCancel(p0: Any?) {}
+}
+      
+abstract class LotesDataWedgeStreamHandler : PlataformaApiPigeonEventChannelWrapper<LoteDataWedgeMsg> {
+  companion object {
+    fun register(messenger: BinaryMessenger, streamHandler: LotesDataWedgeStreamHandler, instanceName: String = "") {
+      var channelName: String = "dev.flutter.pigeon.inventario_rfid_native.PlataformaEventApi.lotesDataWedge"
+      if (instanceName.isNotEmpty()) {
+        channelName += ".$instanceName"
+      }
+      val internalStreamHandler = PlataformaApiPigeonStreamHandler<LoteDataWedgeMsg>(streamHandler)
+      EventChannel(messenger, channelName, PlataformaApiPigeonMethodCodec).setStreamHandler(internalStreamHandler)
+    }
+  }
+// Implement methods from PlataformaApiPigeonEventChannelWrapper
+override fun onListen(p0: Any?, sink: PigeonEventSink<LoteDataWedgeMsg>) {}
 
 override fun onCancel(p0: Any?) {}
 }

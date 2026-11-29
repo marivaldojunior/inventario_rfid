@@ -41,7 +41,7 @@ class ConferenciaPage extends ConsumerWidget {
             ? Center(
                 child: Text(
                   '${sala.esperados.length} itens esperados.\n'
-                  'Toque em "Iniciar leitura" (simulador).',
+                  'Toque em "Iniciar leitura".',
                   textAlign: TextAlign.center,
                 ),
               )

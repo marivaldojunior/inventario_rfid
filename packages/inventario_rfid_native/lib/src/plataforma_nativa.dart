@@ -5,6 +5,7 @@ import 'plataforma_api.g.dart'
     show
         EstadoNfcMsg,
         LeituraDeCodigoMsg,
+        LoteDataWedgeMsg,
         PlataformaHostApi,
         ResultadoGravacaoMsg,
         StatusPermissaoMsg,
@@ -54,4 +55,24 @@ class PlataformaNativa {
   Future<void> pausarCamera() => _api.pausarCamera();
 
   Future<void> retomarCamera() => _api.retomarCamera();
+
+  // Uma instância só (o mesmo motivo de [_tags]), mas sem `asBroadcastStream`:
+  // o stream do Pigeon já é broadcast e cancela o EventChannel quando o
+  // último ouvinte sai. Assim o Kotlin recebe o `onCancel` e remove o
+  // receiver. O `asBroadcastStream` manteria a assinatura aberta para sempre.
+  static final Stream<LoteDataWedgeMsg> _lotesDataWedge = pigeon
+      .lotesDataWedge();
+
+  /// Intents do DataWedge (coletor Zebra), já agrupadas em lotes pelo Kotlin.
+  ///
+  /// O Kotlin só registra o receiver enquanto existe um ouvinte neste stream
+  /// e a Activity está visível.
+  Stream<LoteDataWedgeMsg> get lotesDataWedge => _lotesDataWedge;
+
+  /// `true` num coletor Zebra (o pacote `com.symbol.datawedge` existe).
+  Future<bool> dataWedgeDisponivel() => _api.dataWedgeDisponivel();
+
+  Future<void> iniciarLeituraDataWedge() => _api.iniciarLeituraDataWedge();
+
+  Future<void> pararLeituraDataWedge() => _api.pararLeituraDataWedge();
 }

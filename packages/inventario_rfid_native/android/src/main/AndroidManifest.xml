@@ -13,4 +13,22 @@
         android:name="android.hardware.nfc"
         android:required="false" />
 
+    <!--
+        Visibilidade de pacotes (Android 11, API 30, ou mais novo): o
+        PackageManager esconde os outros apps instalados. Sem esta entrada, o
+        getPackageInfo("com.symbol.datawedge") lança NameNotFoundException
+        mesmo num coletor Zebra, e o app diria "sem DataWedge".
+
+        Decisões:
+        - <package> com um pacote só, e não a permissão QUERY_ALL_PACKAGES. A
+          Play Store restringe essa permissão, e o app só precisa de 1 pacote.
+        - A entrada fica no manifesto do plugin: o Gradle junta (merge) com o
+          manifesto do app, e quem usa o plugin não precisa lembrar dela.
+        - O <queries> não muda nada abaixo do Android 11, e não dá nenhuma
+          permissão: ele só deixa o app ver o pacote.
+    -->
+    <queries>
+        <package android:name="com.symbol.datawedge" />
+    </queries>
+
 </manifest>

@@ -2,9 +2,9 @@
 
 App 5 do plano de estudos de Flutter com visão computacional e IA. O operador lê a tag NFC da sala, depois lê os itens por RFID ou código de barras, e o app mostra os itens que faltam e os itens que sobram. Um painel em Flutter Web mostra as conferências.
 
-**Fase atual:** Fase 2 — NFC: o app identifica a sala pela tag NFC da porta (Reader Mode) e grava o registro NDEF `sala:<código>` nas tags. Os itens vêm do simulador RFID ou da câmera (códigos de barras e QR Codes), e a sala também pode vir de um QR Code.
+**Fase atual:** Fase 3 — Leitura em massa: num coletor Zebra, os itens chegam pelas Intents do DataWedge (RFID e código de barras), em lotes de 150 ms, e cada tag conta uma vez (ADR 0003). A sala vem da tag NFC ou de um QR Code, e os itens também podem vir do simulador RFID ou da câmera.
 
-**Próximo passo:** Fase 3 — Leitura em massa: Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
+**Próximo passo:** Fase 4 — Offline: conferências salvas no Drift e fila de sincronização.
 
 Módulos do `scanner-vc-ia-rfid` estudados neste app: `nfc`, `rfid`, `barcode-hardware`.
 
@@ -87,13 +87,13 @@ O release ainda assina com a chave de debug. Configure uma chave de release ante
 
 ## Leitura pela câmera
 
-A câmera é mais uma fonte da conferência, ao lado do simulador RFID (e, na Fase 3, do coletor com DataWedge).
+A câmera é mais uma fonte da conferência, ao lado do simulador RFID e do coletor Zebra com DataWedge.
 
 | Recurso | Como funciona |
 | --- | --- |
 | Itens pela câmera | `LeitorDeTagsDaCamera` implementa o `LeitorDeTags` do `_core`. Cada código de barras ou QR Code que aparece vira uma `LeituraDeTag` com origem `codigoDeBarras`. |
 | Sala pelo QR Code | O QR Code da porta usa o mesmo conteúdo da tag NFC (`sala:101`) e o mesmo `TagDaSala.ler`. |
-| Fonte das leituras | Seletor na tela inicial: Simulador RFID ou Câmera. |
+| Fonte das leituras | Seletor na tela inicial: Simulador, Câmera ou Zebra (DataWedge). Num aparelho sem o DataWedge, o app mostra uma mensagem e não abre a conferência. |
 | Permissão | O app pede a permissão de câmera antes de abrir uma tela com preview. |
 
 - A conferência, a sessão e a tela não mudaram: só a fábrica do leitor escolhe a fonte. Este é o ganho da interface `LeitorDeTags` criada na Fase 1.
@@ -104,7 +104,7 @@ A câmera é mais uma fonte da conferência, ao lado do simulador RFID (e, na Fa
 - [x] **Fase 0 — Estrutura:** monorepo, flavors, CI e ponte mínima com o Kotlin.
 - [x] **Fase 1 — Domínio e simulador:** regra de conferência no `_core` e um simulador que gera leituras de tag.
 - [x] **Fase 2 — NFC:** leitura da tag da sala e gravação de NDEF nas tags de localização.
-- [ ] **Fase 3 — Leitura em massa:** Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
+- [x] **Fase 3 — Leitura em massa:** Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
 - [ ] **Fase 4 — Offline:** conferências salvas no Drift e fila de sincronização.
 - [ ] **Fase 5 — Painel web:** lista de conferências, filtros e detalhe por sala, com o `_core` compartilhado.
 - [ ] **Fase 6 — Deploy:** Flutter Web no Firebase Hosting ou no GitHub Pages.

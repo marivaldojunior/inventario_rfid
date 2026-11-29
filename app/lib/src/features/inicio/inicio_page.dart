@@ -42,9 +42,29 @@ class InicioPage extends ConsumerWidget {
       }
     }
 
-    void abrirConferencia(Sala sala) => fonte == FonteDeItens.camera
-        ? abrirComCamera(ConferenciaPage(sala: sala))
-        : abrir(ConferenciaPage(sala: sala));
+    /// Fora de um coletor Zebra, a conferência pelo DataWedge não abre: o
+    /// operador veria a tela parada, sem nenhuma leitura, e sem saber por quê.
+    Future<void> abrirComDataWedge(Widget pagina) async {
+      final disponivel = await ref.read(dataWedgeDisponivelProvider.future);
+      if (!context.mounted) return;
+      if (disponivel) {
+        abrir(pagina);
+      } else {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text(_semDataWedge)));
+      }
+    }
+
+    void abrirConferencia(Sala sala) => switch (fonte) {
+      FonteDeItens.camera => abrirComCamera(ConferenciaPage(sala: sala)),
+      FonteDeItens.dataWedge => abrirComDataWedge(ConferenciaPage(sala: sala)),
+      FonteDeItens.simuladorRfid => abrir(ConferenciaPage(sala: sala)),
+    };
+
+    // Só consulta o DataWedge quando o operador escolhe essa fonte.
+    final dataWedge = fonte == FonteDeItens.dataWedge
+        ? ref.watch(dataWedgeDisponivelProvider)
+        : null;
 
     return Scaffold(
       appBar: AppBar(title: Text(ref.watch(ambienteProvider).nomeDoApp)),
@@ -73,15 +93,21 @@ class InicioPage extends ConsumerWidget {
           const SizedBox(height: 8),
           SegmentedButton<FonteDeItens>(
             segments: const [
+              // Rótulos curtos: os 3 segmentos cabem num celular de 360 dp.
               ButtonSegment(
                 value: FonteDeItens.simuladorRfid,
                 icon: Icon(Icons.sensors),
-                label: Text('Simulador RFID'),
+                label: Text('Simulador'),
               ),
               ButtonSegment(
                 value: FonteDeItens.camera,
                 icon: Icon(Icons.qr_code_scanner),
                 label: Text('Câmera'),
+              ),
+              ButtonSegment(
+                value: FonteDeItens.dataWedge,
+                icon: Icon(Icons.barcode_reader),
+                label: Text('Zebra'),
               ),
             ],
             selected: {fonte},
@@ -89,6 +115,20 @@ class InicioPage extends ConsumerWidget {
                 .read(fonteDeItensProvider.notifier)
                 .escolher(escolha.single),
           ),
+          if (dataWedge != null) ...[
+            const SizedBox(height: 8),
+            switch (dataWedge) {
+              AsyncData(value: true) => const Text(
+                'Coletor Zebra encontrado. Use "Iniciar leitura" para o RFID '
+                'e o gatilho do coletor para os códigos de barras.',
+              ),
+              AsyncData() || AsyncError() => Text(
+                _semDataWedge,
+                style: TextStyle(color: tema.colorScheme.error),
+              ),
+              _ => const Text('Procurando o DataWedge…'),
+            },
+          ],
           const SizedBox(height: 24),
           Text('Salas para conferir', style: tema.textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -105,8 +145,8 @@ class InicioPage extends ConsumerWidget {
           const SizedBox(height: 8),
           Text(
             'A sala vem da tag NFC, do QR Code ou da lista. Os itens vêm do '
-            'simulador RFID ou da câmera (códigos de barras e QR Codes das '
-            'etiquetas). A Fase 3 adiciona o leitor RFID real.',
+            'simulador RFID, da câmera (códigos de barras e QR Codes das '
+            'etiquetas) ou do coletor Zebra (RFID e scanner, pelo DataWedge).',
             style: tema.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
@@ -130,6 +170,10 @@ class InicioPage extends ConsumerWidget {
       ),
     );
   }
+
+  static const _semDataWedge =
+      'Este aparelho não tem o DataWedge (não é um coletor Zebra). Use o '
+      'simulador ou a câmera.';
 
   static String _descricao(EstadoNfc estado) => switch (estado) {
     EstadoNfc.indisponivel => 'Este aparelho não tem NFC',
