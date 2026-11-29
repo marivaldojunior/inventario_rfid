@@ -1,0 +1,23 @@
+name: inventario_rfid_web
+description: Painel web do App 5 — conferências de inventário.
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  inventario_rfid_core:
+    path: ../packages/inventario_rfid_core
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
