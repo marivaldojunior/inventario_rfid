@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:inventario_rfid_core/inventario_rfid_core.dart';
+import 'package:inventario_rfid_native/inventario_rfid_native.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../infra/camera_nativa.dart';
 
 /// Sala com a lista de itens esperados.
 ///
@@ -59,14 +63,59 @@ Sala? salaPorCodigo(List<Sala> salas, String codigo) {
   return null;
 }
 
-/// Cria o leitor de tags de uma sala.
-///
-/// Na Fase 1 o app inteiro usa o simulador. A Fase 3 troca esta fábrica pelo
-/// leitor real (Intents do DataWedge) sem mudar o notifier nem a tela.
-final fabricaDeLeitorProvider = Provider<LeitorDeTags Function(Sala)>(
-  (ref) =>
-      (sala) => SimuladorDeLeitor(presentes: sala.presentesNaSimulacao),
+/// De onde vêm as leituras dos itens na conferência.
+enum FonteDeItens {
+  /// Simulador RFID (Fase 1): leituras em lote, com repetições.
+  simuladorRfid,
+
+  /// Câmera: códigos de barras e QR Codes das etiquetas de patrimônio.
+  camera,
+}
+
+/// Fonte escolhida na tela inicial.
+final fonteDeItensProvider =
+    NotifierProvider<FonteDeItensNotifier, FonteDeItens>(
+      FonteDeItensNotifier.new,
+    );
+
+class FonteDeItensNotifier extends Notifier<FonteDeItens> {
+  @override
+  FonteDeItens build() => FonteDeItens.simuladorRfid;
+
+  void escolher(FonteDeItens fonte) => state = fonte;
+}
+
+/// Leitor de códigos pela câmera. Nos testes, troque por um `SimuladorDeLeitor`.
+final leitorDaCameraProvider = Provider<LeitorDeTags>(
+  (ref) => LeitorDeTagsDaCamera(),
 );
+
+/// Preview da câmera. Nos testes, troque por um widget simples: o
+/// `AndroidView` real não roda no ambiente de teste do Flutter.
+final previewDaCameraProvider = Provider<Widget>(
+  (ref) => const CameraPreviewNativa(),
+);
+
+/// Garante a permissão de câmera. Nos testes, troque por um fake.
+final permissaoDaCameraProvider = Provider<PermissaoDaCamera>(
+  (ref) => PermissaoDaCameraNativa(),
+);
+
+/// Cria o leitor de tags de uma sala, conforme a fonte escolhida.
+///
+/// A conferência não sabe de onde vêm as leituras: ela só conhece a
+/// interface `LeitorDeTags` do `_core`. A Fase 3 adiciona o coletor RFID real
+/// aqui, sem mudar o notifier nem a tela.
+final fabricaDeLeitorProvider =
+    Provider<LeitorDeTags Function(Sala sala, FonteDeItens fonte)>(
+      (ref) =>
+          (sala, fonte) => switch (fonte) {
+            FonteDeItens.simuladorRfid => SimuladorDeLeitor(
+              presentes: sala.presentesNaSimulacao,
+            ),
+            FonteDeItens.camera => ref.read(leitorDaCameraProvider),
+          },
+    );
 
 /// Retrato imutável da conferência para a UI.
 final class EstadoConferencia {
@@ -108,7 +157,10 @@ class ConferenciaNotifier extends Notifier<EstadoConferencia?> {
       sala: sala.nome,
       esperados: sala.esperados,
     );
-    final leitor = ref.read(fabricaDeLeitorProvider)(sala);
+    final leitor = ref.read(fabricaDeLeitorProvider)(
+      sala,
+      ref.read(fonteDeItensProvider),
+    );
     _sessao = sessao;
     _leitor = leitor;
     _assinatura = leitor.lotes.listen((lote) {

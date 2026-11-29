@@ -14,6 +14,37 @@ import 'package:pigeon/pigeon.dart';
     ),
   ),
 )
+/// Estado da permissão de câmera.
+enum StatusPermissaoMsg { concedida, negada, negadaPermanentemente }
+
+/// Formato do código lido pela câmera.
+enum FormatoCodigoMsg {
+  ean13,
+  ean8,
+  upcA,
+  upcE,
+  code128,
+  code39,
+  itf,
+  qrCode,
+  dataMatrix,
+  outro,
+}
+
+/// Um código que **apareceu** na câmera: o mesmo código só chega de novo
+/// depois de sair da imagem e voltar (veja `DetectorDeAparicao` no Kotlin).
+class LeituraDeCodigoMsg {
+  LeituraDeCodigoMsg({
+    required this.valor,
+    required this.formato,
+    required this.timestampMs,
+  });
+
+  String valor;
+  FormatoCodigoMsg formato;
+  int timestampMs;
+}
+
 /// Estado do NFC no aparelho.
 enum EstadoNfcMsg { indisponivel, desligado, ligado }
 
@@ -79,10 +110,23 @@ abstract class PlataformaHostApi {
   ResultadoGravacaoMsg gravarNaProximaTag(Uint8List payloadTexto);
 
   void cancelarGravacao();
+
+  StatusPermissaoMsg statusPermissaoCamera();
+
+  @async
+  StatusPermissaoMsg solicitarPermissaoCamera();
+
+  /// Para de analisar os frames da câmera. O preview continua.
+  void pausarCamera();
+
+  void retomarCamera();
 }
 
 /// Fluxos do Kotlin para o Dart.
 @EventChannelApi()
 abstract class PlataformaEventApi {
   TagNfcMsg tagsNfc();
+
+  /// Códigos de barras e QR Codes lidos pela câmera.
+  LeituraDeCodigoMsg codigos();
 }

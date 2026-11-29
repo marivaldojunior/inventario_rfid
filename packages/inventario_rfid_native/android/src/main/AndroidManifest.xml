@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.NFC" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- required=false: sem câmera, a conferência usa o simulador ou o RFID. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <!-- required=false: o app instala em aparelhos sem NFC (o simulador funciona). -->
     <uses-feature

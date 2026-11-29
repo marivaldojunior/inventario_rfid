@@ -192,6 +192,39 @@ class FlutterError (
   val details: Any? = null
 ) : RuntimeException()
 
+/** Estado da permissão de câmera. */
+enum class StatusPermissaoMsg(val raw: Int) {
+  CONCEDIDA(0),
+  NEGADA(1),
+  NEGADA_PERMANENTEMENTE(2);
+
+  companion object {
+    fun ofRaw(raw: Int): StatusPermissaoMsg? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
+/** Formato do código lido pela câmera. */
+enum class FormatoCodigoMsg(val raw: Int) {
+  EAN13(0),
+  EAN8(1),
+  UPC_A(2),
+  UPC_E(3),
+  CODE128(4),
+  CODE39(5),
+  ITF(6),
+  QR_CODE(7),
+  DATA_MATRIX(8),
+  OUTRO(9);
+
+  companion object {
+    fun ofRaw(raw: Int): FormatoCodigoMsg? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
 /** Estado do NFC no aparelho. */
 enum class EstadoNfcMsg(val raw: Int) {
   INDISPONIVEL(0),
@@ -220,6 +253,56 @@ enum class ErroGravacaoMsg(val raw: Int) {
     fun ofRaw(raw: Int): ErroGravacaoMsg? {
       return values().firstOrNull { it.raw == raw }
     }
+  }
+}
+
+/**
+ * Um código que **apareceu** na câmera: o mesmo código só chega de novo
+ * depois de sair da imagem e voltar (veja `DetectorDeAparicao` no Kotlin).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class LeituraDeCodigoMsg (
+  val valor: String,
+  val formato: FormatoCodigoMsg,
+  val timestampMs: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): LeituraDeCodigoMsg {
+      val valor = pigeonVar_list[0] as String
+      val formato = pigeonVar_list[1] as FormatoCodigoMsg
+      val timestampMs = pigeonVar_list[2] as Long
+      return LeituraDeCodigoMsg(valor, formato, timestampMs)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      valor,
+      formato,
+      timestampMs,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as LeituraDeCodigoMsg
+    return PlataformaApiPigeonUtils.deepEquals(this.valor, other.valor) && PlataformaApiPigeonUtils.deepEquals(this.formato, other.formato) && PlataformaApiPigeonUtils.deepEquals(this.timestampMs, other.timestampMs)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.valor)
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.formato)
+    result = 31 * result + PlataformaApiPigeonUtils.deepHash(this.timestampMs)
+    return result
+  }
+  override fun toString(): String {
+    return "LeituraDeCodigoMsg(valor=$valor, formato=$formato, timestampMs=$timestampMs)"
   }
 }
 
@@ -334,20 +417,35 @@ private open class PlataformaApiPigeonCodec : StandardMessageCodec() {
     return when (type) {
       129.toByte() -> {
         return (readValue(buffer) as Long?)?.let {
-          EstadoNfcMsg.ofRaw(it.toInt())
+          StatusPermissaoMsg.ofRaw(it.toInt())
         }
       }
       130.toByte() -> {
         return (readValue(buffer) as Long?)?.let {
-          ErroGravacaoMsg.ofRaw(it.toInt())
+          FormatoCodigoMsg.ofRaw(it.toInt())
         }
       }
       131.toByte() -> {
+        return (readValue(buffer) as Long?)?.let {
+          EstadoNfcMsg.ofRaw(it.toInt())
+        }
+      }
+      132.toByte() -> {
+        return (readValue(buffer) as Long?)?.let {
+          ErroGravacaoMsg.ofRaw(it.toInt())
+        }
+      }
+      133.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          LeituraDeCodigoMsg.fromList(it)
+        }
+      }
+      134.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           TagNfcMsg.fromList(it)
         }
       }
-      132.toByte() -> {
+      135.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           ResultadoGravacaoMsg.fromList(it)
         }
@@ -357,20 +455,32 @@ private open class PlataformaApiPigeonCodec : StandardMessageCodec() {
   }
   override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
     when (value) {
-      is EstadoNfcMsg -> {
+      is StatusPermissaoMsg -> {
         stream.write(129)
         writeValue(stream, value.raw.toLong())
       }
-      is ErroGravacaoMsg -> {
+      is FormatoCodigoMsg -> {
         stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
-      is TagNfcMsg -> {
+      is EstadoNfcMsg -> {
         stream.write(131)
+        writeValue(stream, value.raw.toLong())
+      }
+      is ErroGravacaoMsg -> {
+        stream.write(132)
+        writeValue(stream, value.raw.toLong())
+      }
+      is LeituraDeCodigoMsg -> {
+        stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is TagNfcMsg -> {
+        stream.write(134)
         writeValue(stream, value.toList())
       }
       is ResultadoGravacaoMsg -> {
-        stream.write(132)
+        stream.write(135)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -397,6 +507,11 @@ interface PlataformaHostApi {
    */
   fun gravarNaProximaTag(payloadTexto: ByteArray, callback: (Result<ResultadoGravacaoMsg>) -> Unit)
   fun cancelarGravacao()
+  fun statusPermissaoCamera(): StatusPermissaoMsg
+  fun solicitarPermissaoCamera(callback: (Result<StatusPermissaoMsg>) -> Unit)
+  /** Para de analisar os frames da câmera. O preview continua. */
+  fun pausarCamera()
+  fun retomarCamera()
 
   companion object {
     /** The codec used by PlataformaHostApi. */
@@ -490,6 +605,71 @@ interface PlataformaHostApi {
           channel.setMessageHandler(null)
         }
       }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.statusPermissaoCamera$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.statusPermissaoCamera())
+            } catch (exception: Throwable) {
+              PlataformaApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.solicitarPermissaoCamera$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            api.solicitarPermissaoCamera{ result: Result<StatusPermissaoMsg> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(PlataformaApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(PlataformaApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.pausarCamera$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.pausarCamera()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlataformaApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.retomarCamera$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.retomarCamera()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PlataformaApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
     }
   }
 }
@@ -544,6 +724,23 @@ abstract class TagsNfcStreamHandler : PlataformaApiPigeonEventChannelWrapper<Tag
   }
 // Implement methods from PlataformaApiPigeonEventChannelWrapper
 override fun onListen(p0: Any?, sink: PigeonEventSink<TagNfcMsg>) {}
+
+override fun onCancel(p0: Any?) {}
+}
+      
+abstract class CodigosStreamHandler : PlataformaApiPigeonEventChannelWrapper<LeituraDeCodigoMsg> {
+  companion object {
+    fun register(messenger: BinaryMessenger, streamHandler: CodigosStreamHandler, instanceName: String = "") {
+      var channelName: String = "dev.flutter.pigeon.inventario_rfid_native.PlataformaEventApi.codigos"
+      if (instanceName.isNotEmpty()) {
+        channelName += ".$instanceName"
+      }
+      val internalStreamHandler = PlataformaApiPigeonStreamHandler<LeituraDeCodigoMsg>(streamHandler)
+      EventChannel(messenger, channelName, PlataformaApiPigeonMethodCodec).setStreamHandler(internalStreamHandler)
+    }
+  }
+// Implement methods from PlataformaApiPigeonEventChannelWrapper
+override fun onListen(p0: Any?, sink: PigeonEventSink<LeituraDeCodigoMsg>) {}
 
 override fun onCancel(p0: Any?) {}
 }

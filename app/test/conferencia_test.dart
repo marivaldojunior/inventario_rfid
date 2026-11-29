@@ -27,7 +27,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          fabricaDeLeitorProvider.overrideWithValue((_) => simulador),
+          fabricaDeLeitorProvider.overrideWithValue((_, _) => simulador),
         ],
         child: MaterialApp(home: ConferenciaPage(sala: sala)),
       ),

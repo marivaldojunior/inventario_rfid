@@ -34,53 +34,63 @@ class ConferenciaPage extends ConsumerWidget {
           EstadoConferencia(lendo: false) => 'Continuar',
         }),
       ),
-      body: daSala == null
-          ? Center(
-              child: Text(
-                '${sala.esperados.length} itens esperados.\n'
-                'Toque em "Iniciar leitura" (simulador).',
-                textAlign: TextAlign.center,
+      body: _ComPreview(
+        mostrar: ref.watch(fonteDeItensProvider) == FonteDeItens.camera,
+        preview: ref.watch(previewDaCameraProvider),
+        child: daSala == null
+            ? Center(
+                child: Text(
+                  '${sala.esperados.length} itens esperados.\n'
+                  'Toque em "Iniciar leitura" (simulador).',
+                  textAlign: TextAlign.center,
+                ),
+              )
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                children: [
+                  LinearProgressIndicator(value: daSala.resultado.progresso),
+                  const SizedBox(height: 8),
+                  Text(
+                    daSala.resultado.completa
+                        ? 'Todos os itens esperados foram lidos.'
+                        : '${(daSala.resultado.progresso * 100).round()}% dos itens lidos',
+                    style: tema.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _Numero(
+                        'Encontrados',
+                        '${daSala.resultado.encontrados.length}/${sala.esperados.length}',
+                      ),
+                      _Numero(
+                        'Faltando',
+                        '${daSala.resultado.faltando.length}',
+                      ),
+                      _Numero(
+                        'Sobrando',
+                        '${daSala.resultado.sobrando.length}',
+                      ),
+                      _Numero(
+                        'Leituras (repetidas)',
+                        '${daSala.totalDeLeituras} (${daSala.leiturasRepetidas})',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _ListaDeCodigos(
+                    titulo: 'Faltando',
+                    codigos: daSala.resultado.faltando,
+                  ),
+                  _ListaDeCodigos(
+                    titulo: 'Sobrando (de outra sala)',
+                    codigos: daSala.resultado.sobrando,
+                  ),
+                ],
               ),
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-              children: [
-                LinearProgressIndicator(value: daSala.resultado.progresso),
-                const SizedBox(height: 8),
-                Text(
-                  daSala.resultado.completa
-                      ? 'Todos os itens esperados foram lidos.'
-                      : '${(daSala.resultado.progresso * 100).round()}% dos itens lidos',
-                  style: tema.textTheme.titleMedium,
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _Numero(
-                      'Encontrados',
-                      '${daSala.resultado.encontrados.length}/${sala.esperados.length}',
-                    ),
-                    _Numero('Faltando', '${daSala.resultado.faltando.length}'),
-                    _Numero('Sobrando', '${daSala.resultado.sobrando.length}'),
-                    _Numero(
-                      'Leituras (repetidas)',
-                      '${daSala.totalDeLeituras} (${daSala.leiturasRepetidas})',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _ListaDeCodigos(
-                  titulo: 'Faltando',
-                  codigos: daSala.resultado.faltando,
-                ),
-                _ListaDeCodigos(
-                  titulo: 'Sobrando (de outra sala)',
-                  codigos: daSala.resultado.sobrando,
-                ),
-              ],
-            ),
+      ),
     );
   }
 }
@@ -133,4 +143,27 @@ class _ListaDeCodigos extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Mostra o preview da câmera em cima do conteúdo quando a fonte é a câmera.
+class _ComPreview extends StatelessWidget {
+  const _ComPreview({
+    required this.mostrar,
+    required this.preview,
+    required this.child,
+  });
+
+  final bool mostrar;
+  final Widget preview;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => !mostrar
+      ? child
+      : Column(
+          children: [
+            SizedBox(height: 200, width: double.infinity, child: preview),
+            Expanded(child: child),
+          ],
+        );
 }

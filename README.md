@@ -85,6 +85,20 @@ A tag da porta tem um registro NDEF Text com `sala:<código>`, por exemplo `sala
 
 O release ainda assina com a chave de debug. Configure uma chave de release antes de publicar.
 
+## Leitura pela câmera
+
+A câmera é mais uma fonte da conferência, ao lado do simulador RFID (e, na Fase 3, do coletor com DataWedge).
+
+| Recurso | Como funciona |
+| --- | --- |
+| Itens pela câmera | `LeitorDeTagsDaCamera` implementa o `LeitorDeTags` do `_core`. Cada código de barras ou QR Code que aparece vira uma `LeituraDeTag` com origem `codigoDeBarras`. |
+| Sala pelo QR Code | O QR Code da porta usa o mesmo conteúdo da tag NFC (`sala:101`) e o mesmo `TagDaSala.ler`. |
+| Fonte das leituras | Seletor na tela inicial: Simulador RFID ou Câmera. |
+| Permissão | O app pede a permissão de câmera antes de abrir uma tela com preview. |
+
+- A conferência, a sessão e a tela não mudaram: só a fábrica do leitor escolhe a fonte. Este é o ganho da interface `LeitorDeTags` criada na Fase 1.
+- O Kotlin envia cada código uma vez por aparição (`DetectorDeAparicao`), e a `SessaoDeConferencia` conta cada código uma vez.
+
 ## Roadmap
 
 - [x] **Fase 0 — Estrutura:** monorepo, flavors, CI e ponte mínima com o Kotlin.

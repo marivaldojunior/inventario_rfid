@@ -97,6 +97,23 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+/// Estado da permissão de câmera.
+enum StatusPermissaoMsg { concedida, negada, negadaPermanentemente }
+
+/// Formato do código lido pela câmera.
+enum FormatoCodigoMsg {
+  ean13,
+  ean8,
+  upcA,
+  upcE,
+  code128,
+  code39,
+  itf,
+  qrCode,
+  dataMatrix,
+  outro,
+}
+
 /// Estado do NFC no aparelho.
 enum EstadoNfcMsg { indisponivel, desligado, ligado }
 
@@ -110,6 +127,62 @@ enum ErroGravacaoMsg {
   tagPerdida,
   falhaDeComunicacao,
   cancelada,
+}
+
+/// Um código que **apareceu** na câmera: o mesmo código só chega de novo
+/// depois de sair da imagem e voltar (veja `DetectorDeAparicao` no Kotlin).
+class LeituraDeCodigoMsg {
+  LeituraDeCodigoMsg({
+    required this.valor,
+    required this.formato,
+    required this.timestampMs,
+  });
+
+  String valor;
+
+  FormatoCodigoMsg formato;
+
+  int timestampMs;
+
+  List<Object?> _toList() {
+    return <Object?>[valor, formato, timestampMs];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static LeituraDeCodigoMsg decode(Object result) {
+    result as List<Object?>;
+    return LeituraDeCodigoMsg(
+      valor: result[0]! as String,
+      formato: result[1]! as FormatoCodigoMsg,
+      timestampMs: result[2]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! LeituraDeCodigoMsg || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(valor, other.valor) &&
+        _deepEquals(formato, other.formato) &&
+        _deepEquals(timestampMs, other.timestampMs);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'LeituraDeCodigoMsg(valor: $valor, formato: $formato, timestampMs: $timestampMs)';
+  }
 }
 
 /// Tag NFC lida pelo Reader Mode. Só dados crus: o Dart decodifica o texto
@@ -235,17 +308,26 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    } else if (value is EstadoNfcMsg) {
+    } else if (value is StatusPermissaoMsg) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is ErroGravacaoMsg) {
+    } else if (value is FormatoCodigoMsg) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is TagNfcMsg) {
+    } else if (value is EstadoNfcMsg) {
       buffer.putUint8(131);
+      writeValue(buffer, value.index);
+    } else if (value is ErroGravacaoMsg) {
+      buffer.putUint8(132);
+      writeValue(buffer, value.index);
+    } else if (value is LeituraDeCodigoMsg) {
+      buffer.putUint8(133);
+      writeValue(buffer, value.encode());
+    } else if (value is TagNfcMsg) {
+      buffer.putUint8(134);
       writeValue(buffer, value.encode());
     } else if (value is ResultadoGravacaoMsg) {
-      buffer.putUint8(132);
+      buffer.putUint8(135);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -257,13 +339,21 @@ class _PigeonCodec extends StandardMessageCodec {
     switch (type) {
       case 129:
         final value = readValue(buffer) as int?;
-        return value == null ? null : EstadoNfcMsg.values[value];
+        return value == null ? null : StatusPermissaoMsg.values[value];
       case 130:
         final value = readValue(buffer) as int?;
-        return value == null ? null : ErroGravacaoMsg.values[value];
+        return value == null ? null : FormatoCodigoMsg.values[value];
       case 131:
-        return TagNfcMsg.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : EstadoNfcMsg.values[value];
       case 132:
+        final value = readValue(buffer) as int?;
+        return value == null ? null : ErroGravacaoMsg.values[value];
+      case 133:
+        return LeituraDeCodigoMsg.decode(readValue(buffer)!);
+      case 134:
+        return TagNfcMsg.decode(readValue(buffer)!);
+      case 135:
         return ResultadoGravacaoMsg.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -391,6 +481,81 @@ class PlataformaHostApi {
       isNullValid: true,
     );
   }
+
+  Future<StatusPermissaoMsg> statusPermissaoCamera() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.statusPermissaoCamera$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as StatusPermissaoMsg;
+  }
+
+  Future<StatusPermissaoMsg> solicitarPermissaoCamera() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.solicitarPermissaoCamera$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as StatusPermissaoMsg;
+  }
+
+  /// Para de analisar os frames da câmera. O preview continua.
+  Future<void> pausarCamera() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.pausarCamera$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<void> retomarCamera() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.inventario_rfid_native.PlataformaHostApi.retomarCamera$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
 }
 
 /// Fluxos do Kotlin para o Dart.
@@ -410,5 +575,26 @@ Stream<TagNfcMsg> tagsNfc({String instanceName = ''}) {
   );
   return tagsNfcChannel.receiveBroadcastStream().map((dynamic event) {
     return event as TagNfcMsg;
+  });
+}
+
+/// Códigos de barras e QR Codes lidos pela câmera.
+///
+/// Returns a broadcast [Stream] of events from the `codigos` event channel.
+///
+/// Each call to this method creates a new [EventChannel], so it should
+/// not be called multiple times for the same `instanceName`. To deliver
+/// events to multiple listeners, call this method once and listen to the
+/// returned broadcast stream multiple times instead.
+Stream<LeituraDeCodigoMsg> codigos({String instanceName = ''}) {
+  if (instanceName.isNotEmpty) {
+    instanceName = '.$instanceName';
+  }
+  final EventChannel codigosChannel = EventChannel(
+    'dev.flutter.pigeon.inventario_rfid_native.PlataformaEventApi.codigos$instanceName',
+    pigeonMethodCodec,
+  );
+  return codigosChannel.receiveBroadcastStream().map((dynamic event) {
+    return event as LeituraDeCodigoMsg;
   });
 }

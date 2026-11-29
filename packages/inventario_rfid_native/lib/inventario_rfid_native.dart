@@ -2,6 +2,14 @@
 /// gerada pelo Pigeon.
 library;
 
+export 'src/camera_preview_nativa.dart';
 export 'src/plataforma_api.g.dart'
-    show EstadoNfcMsg, ErroGravacaoMsg, ResultadoGravacaoMsg, TagNfcMsg;
+    show
+        EstadoNfcMsg,
+        ErroGravacaoMsg,
+        FormatoCodigoMsg,
+        LeituraDeCodigoMsg,
+        ResultadoGravacaoMsg,
+        StatusPermissaoMsg,
+        TagNfcMsg;
 export 'src/plataforma_nativa.dart';

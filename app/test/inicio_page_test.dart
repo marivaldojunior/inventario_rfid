@@ -9,6 +9,10 @@ import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 
 void main() {
   testWidgets('mostra o estado do NFC e consulta de novo', (tester) async {
+    // A tela inicial ficou mais longa (seletor da fonte e QR Code): uma tela
+    // de teste mais alta mantém o cartão do NFC visível no ListView.
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final leitor = LeitorNfcFake(EstadoNfc.desligado);
     await tester.pumpWidget(
       ProviderScope(

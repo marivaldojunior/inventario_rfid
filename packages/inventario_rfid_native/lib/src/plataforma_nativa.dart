@@ -2,7 +2,13 @@ import 'dart:typed_data';
 
 import 'plataforma_api.g.dart' as pigeon;
 import 'plataforma_api.g.dart'
-    show EstadoNfcMsg, PlataformaHostApi, ResultadoGravacaoMsg, TagNfcMsg;
+    show
+        EstadoNfcMsg,
+        LeituraDeCodigoMsg,
+        PlataformaHostApi,
+        ResultadoGravacaoMsg,
+        StatusPermissaoMsg,
+        TagNfcMsg;
 
 /// Fachada sobre o código gerado pelo Pigeon. O app usa esta classe por meio
 /// de um adaptador das interfaces do pacote `_core`.
@@ -30,4 +36,22 @@ class PlataformaNativa {
       _api.gravarNaProximaTag(payloadTexto);
 
   Future<void> cancelarGravacao() => _api.cancelarGravacao();
+
+  static final Stream<LeituraDeCodigoMsg> _codigos = pigeon
+      .codigos()
+      .asBroadcastStream();
+
+  /// Códigos que aparecem na câmera, enquanto o `CameraPreviewNativa` está na
+  /// tela e a análise não está pausada.
+  Stream<LeituraDeCodigoMsg> get codigos => _codigos;
+
+  Future<StatusPermissaoMsg> statusPermissaoCamera() =>
+      _api.statusPermissaoCamera();
+
+  Future<StatusPermissaoMsg> solicitarPermissaoCamera() =>
+      _api.solicitarPermissaoCamera();
+
+  Future<void> pausarCamera() => _api.pausarCamera();
+
+  Future<void> retomarCamera() => _api.retomarCamera();
 }
