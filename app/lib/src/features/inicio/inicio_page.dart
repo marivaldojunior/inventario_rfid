@@ -5,9 +5,11 @@ import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 import '../../providers.dart';
 import '../conferencia/conferencia_notifier.dart';
 import '../conferencia/conferencia_page.dart';
+import '../nfc/gravar_tag_page.dart';
+import '../nfc/identificar_sala_page.dart';
 
-/// Tela inicial: lista as salas para conferir e mostra o estado do NFC (a
-/// ponte com o Kotlin, usada na Fase 2).
+/// Tela inicial: identifica a sala pela tag NFC, lista as salas para conferir
+/// e mostra o estado do NFC.
 class InicioPage extends ConsumerWidget {
   const InicioPage({super.key});
 
@@ -15,32 +17,44 @@ class InicioPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
     final nfc = ref.watch(estadoNfcProvider);
+    final salas = ref.watch(salasProvider);
+    void abrir(Widget pagina) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => pagina));
 
     return Scaffold(
       appBar: AppBar(title: Text(ref.watch(ambienteProvider).nomeDoApp)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          FilledButton.icon(
+            onPressed: () => abrir(const IdentificarSalaPage()),
+            icon: const Icon(Icons.nfc),
+            label: const Text('Identificar sala pela tag'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => abrir(const GravarTagPage()),
+            icon: const Icon(Icons.edit_note),
+            label: const Text('Gravar tag da sala'),
+          ),
+          const SizedBox(height: 24),
           Text('Salas para conferir', style: tema.textTheme.titleMedium),
           const SizedBox(height: 8),
-          for (final sala in salasDeExemplo)
+          for (final sala in salas)
             Card(
               child: ListTile(
                 leading: const Icon(Icons.meeting_room_outlined),
                 title: Text(sala.nome),
                 subtitle: Text('${sala.esperados.length} itens esperados'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ConferenciaPage(sala: sala),
-                  ),
-                ),
+                onTap: () => abrir(ConferenciaPage(sala: sala)),
               ),
             ),
           const SizedBox(height: 8),
           Text(
-            'Fase 1: as leituras vêm do simulador. A Fase 2 usa a tag NFC da '
-            'sala, e a Fase 3 usa o leitor RFID real.',
+            'Fase 2: a sala vem da tag NFC (ou da lista), e as leituras dos '
+            'itens vêm do simulador. A Fase 3 usa o leitor RFID real.',
             style: tema.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),

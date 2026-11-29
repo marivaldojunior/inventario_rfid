@@ -5,14 +5,19 @@ import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 
 /// Sala com a lista de itens esperados.
 ///
-/// Na Fase 1 os dados são de exemplo. A Fase 4 (offline) troca esta lista pelo
-/// banco local, e a Fase 2 identifica a sala pela tag NFC na porta.
+/// Os dados são de exemplo. A Fase 4 (offline) troca esta lista pelo banco
+/// local.
 final class Sala {
   const Sala({
+    required this.codigo,
     required this.nome,
     required this.esperados,
     required this.presentesNaSimulacao,
   });
+
+  /// Código gravado na tag NFC da porta (`sala:<codigo>`). Precisa ser um
+  /// código válido para `TagDaSala.criar`.
+  final String codigo;
 
   final String nome;
   final Set<String> esperados;
@@ -29,17 +34,30 @@ String epc(int numero) =>
 
 final salasDeExemplo = [
   Sala(
+    codigo: '101',
     nome: 'Sala 101 — Escritório',
     esperados: {for (var i = 1; i <= 12; i++) epc(i)},
     // 2 itens faltando (11 e 12) e 1 item de outra sala (205).
     presentesNaSimulacao: [for (var i = 1; i <= 10; i++) epc(i), epc(205)],
   ),
   Sala(
+    codigo: '205',
     nome: 'Sala 205 — Almoxarifado',
     esperados: {for (var i = 200; i <= 229; i++) epc(i)},
     presentesNaSimulacao: [for (var i = 200; i <= 229; i++) epc(i)],
   ),
 ];
+
+/// Salas conhecidas pelo app. Nos testes, troque com `overrideWithValue`.
+final salasProvider = Provider<List<Sala>>((ref) => salasDeExemplo);
+
+/// Procura a sala pelo código lido da tag NFC.
+Sala? salaPorCodigo(List<Sala> salas, String codigo) {
+  for (final sala in salas) {
+    if (sala.codigo == codigo) return sala;
+  }
+  return null;
+}
 
 /// Cria o leitor de tags de uma sala.
 ///

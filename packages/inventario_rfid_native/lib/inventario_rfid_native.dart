@@ -2,5 +2,6 @@
 /// gerada pelo Pigeon.
 library;
 
-export 'src/plataforma_api.g.dart' show EstadoNfcMsg;
+export 'src/plataforma_api.g.dart'
+    show EstadoNfcMsg, ErroGravacaoMsg, ResultadoGravacaoMsg, TagNfcMsg;
 export 'src/plataforma_nativa.dart';

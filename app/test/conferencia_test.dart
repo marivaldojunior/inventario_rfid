@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   final sala = Sala(
+    codigo: 'T1',
     nome: 'Sala de teste',
     esperados: {'A', 'B', 'C'},
     presentesNaSimulacao: ['A', 'B', 'X'],

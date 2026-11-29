@@ -2,9 +2,9 @@
 
 App 5 do plano de estudos de Flutter com visão computacional e IA. O operador lê a tag NFC da sala, depois lê os itens por RFID ou código de barras, e o app mostra os itens que faltam e os itens que sobram. Um painel em Flutter Web mostra as conferências.
 
-**Fase atual:** Fase 1 — Domínio e simulador: sessão de conferência, leitor de tags em lotes e simulador RFID com leituras repetidas.
+**Fase atual:** Fase 2 — NFC: o app identifica a sala pela tag NFC da porta (Reader Mode) e grava o registro NDEF `sala:<código>` nas tags. Os itens ainda vêm do simulador RFID.
 
-**Próximo passo:** Fase 2 — NFC: leitura da tag da sala e gravação de NDEF nas tags de localização.
+**Próximo passo:** Fase 3 — Leitura em massa: Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
 
 Módulos do `scanner-vc-ia-rfid` estudados neste app: `nfc`, `rfid`, `barcode-hardware`.
 
@@ -28,6 +28,21 @@ inventario_rfid/
 | Interface `LeitorDeTags` + simulador | `BroadcastReceiver` das Intents do DataWedge (RFID UHF e código de barras) |
 | Persistência offline e sincronização | Agrupamento em lotes e remoção de EPCs duplicados |
 | Painel em Flutter Web (`painel_web/`) | — |
+
+## NFC (Fase 2)
+
+A tag da porta tem um registro NDEF Text com `sala:<código>`, por exemplo `sala:101`. As decisões estão no [ADR 0002](docs/adr/0002-nfc-reader-mode-e-ndef-texto.md).
+
+1. Abra "Gravar tag da sala", escolha a sala e toque em "Gravar na tag".
+2. Aproxime uma tag NTAG213, NTAG215 ou NTAG216 e segure o celular parado até a mensagem "Tag gravada".
+3. Cole a tag na porta da sala.
+4. Na conferência, abra "Identificar sala pela tag" e aproxime o celular da tag. O app abre a conferência da sala.
+
+| Camada | O que faz |
+| --- | --- |
+| Kotlin (`ControladorNfc`) | Reader Mode, UID, payload do primeiro registro Text, gravação com `Ndef` ou `NdefFormatable`. |
+| `_core` | Codifica e decodifica o registro Text, valida `sala:<código>`, interface `LeitorNfc` e `LeitorNfcFake`. |
+| `app` | Telas "Identificar sala" e "Gravar tag da sala", com a leitura ligada só enquanto a tela está aberta. |
 
 ## Requisitos
 
@@ -74,7 +89,7 @@ O release ainda assina com a chave de debug. Configure uma chave de release ante
 
 - [x] **Fase 0 — Estrutura:** monorepo, flavors, CI e ponte mínima com o Kotlin.
 - [x] **Fase 1 — Domínio e simulador:** regra de conferência no `_core` e um simulador que gera leituras de tag.
-- [ ] **Fase 2 — NFC:** leitura da tag da sala e gravação de NDEF nas tags de localização.
+- [x] **Fase 2 — NFC:** leitura da tag da sala e gravação de NDEF nas tags de localização.
 - [ ] **Fase 3 — Leitura em massa:** Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
 - [ ] **Fase 4 — Offline:** conferências salvas no Drift e fila de sincronização.
 - [ ] **Fase 5 — Painel web:** lista de conferências, filtros e detalhe por sala, com o `_core` compartilhado.
@@ -82,5 +97,6 @@ O release ainda assina com a chave de debug. Configure uma chave de release ante
 
 ## Cuidados
 
-- O NFC funciona num celular Android comum.
+- O NFC funciona num celular Android comum. A tela "Identificar sala" precisa estar aberta para ler a tag.
+- Algumas tags geram um UID aleatório. O app identifica a sala pelo texto da tag, não pelo UID.
 - O RFID UHF precisa de um coletor Zebra com DataWedge. Use o simulador se você não tiver o coletor.
