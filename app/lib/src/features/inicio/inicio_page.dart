@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 
 import '../../providers.dart';
+import '../conferencia/conferencia_notifier.dart';
+import '../conferencia/conferencia_page.dart';
 
-/// Tela inicial da Fase 0: mostra o próximo passo e prova que a ponte com o
-/// Kotlin funciona (consulta do estado do NFC).
+/// Tela inicial: lista as salas para conferir e mostra o estado do NFC (a
+/// ponte com o Kotlin, usada na Fase 2).
 class InicioPage extends ConsumerWidget {
   const InicioPage({super.key});
 
@@ -19,10 +21,27 @@ class InicioPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('App 5 · Fase 0', style: tema.textTheme.titleMedium),
+          Text('Salas para conferir', style: tema.textTheme.titleMedium),
           const SizedBox(height: 8),
-          const Text(
-            'Fase 1 — Domínio e simulador: regra de conferência no _core e um simulador de leituras de tag.',
+          for (final sala in salasDeExemplo)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.meeting_room_outlined),
+                title: Text(sala.nome),
+                subtitle: Text('${sala.esperados.length} itens esperados'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ConferenciaPage(sala: sala),
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 8),
+          Text(
+            'Fase 1: as leituras vêm do simulador. A Fase 2 usa a tag NFC da '
+            'sala, e a Fase 3 usa o leitor RFID real.',
+            style: tema.textTheme.bodySmall,
           ),
           const SizedBox(height: 16),
           Card(

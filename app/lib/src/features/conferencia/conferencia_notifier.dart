@@ -1,0 +1,137 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:inventario_rfid_core/inventario_rfid_core.dart';
+
+/// Sala com a lista de itens esperados.
+///
+/// Na Fase 1 os dados são de exemplo. A Fase 4 (offline) troca esta lista pelo
+/// banco local, e a Fase 2 identifica a sala pela tag NFC na porta.
+final class Sala {
+  const Sala({
+    required this.nome,
+    required this.esperados,
+    required this.presentesNaSimulacao,
+  });
+
+  final String nome;
+  final Set<String> esperados;
+
+  /// Tags que o simulador "encontra" na sala. A diferença com [esperados]
+  /// gera itens faltando e sobrando, para a tela ter o que mostrar.
+  final List<String> presentesNaSimulacao;
+}
+
+/// EPC de exemplo com 24 dígitos hexadecimais (96 bits), o tamanho mais comum
+/// em tags RFID UHF.
+String epc(int numero) =>
+    'E2801170000002${numero.toRadixString(16).toUpperCase().padLeft(10, '0')}';
+
+final salasDeExemplo = [
+  Sala(
+    nome: 'Sala 101 — Escritório',
+    esperados: {for (var i = 1; i <= 12; i++) epc(i)},
+    // 2 itens faltando (11 e 12) e 1 item de outra sala (205).
+    presentesNaSimulacao: [for (var i = 1; i <= 10; i++) epc(i), epc(205)],
+  ),
+  Sala(
+    nome: 'Sala 205 — Almoxarifado',
+    esperados: {for (var i = 200; i <= 229; i++) epc(i)},
+    presentesNaSimulacao: [for (var i = 200; i <= 229; i++) epc(i)],
+  ),
+];
+
+/// Cria o leitor de tags de uma sala.
+///
+/// Na Fase 1 o app inteiro usa o simulador. A Fase 3 troca esta fábrica pelo
+/// leitor real (Intents do DataWedge) sem mudar o notifier nem a tela.
+final fabricaDeLeitorProvider = Provider<LeitorDeTags Function(Sala)>(
+  (ref) =>
+      (sala) => SimuladorDeLeitor(presentes: sala.presentesNaSimulacao),
+);
+
+/// Retrato imutável da conferência para a UI.
+final class EstadoConferencia {
+  const EstadoConferencia({
+    required this.sala,
+    required this.resultado,
+    required this.totalDeLeituras,
+    required this.leiturasRepetidas,
+    required this.lendo,
+  });
+
+  final Sala sala;
+  final ResultadoConferencia resultado;
+  final int totalDeLeituras;
+  final int leiturasRepetidas;
+  final bool lendo;
+}
+
+final conferenciaProvider =
+    NotifierProvider<ConferenciaNotifier, EstadoConferencia?>(
+      ConferenciaNotifier.new,
+    );
+
+class ConferenciaNotifier extends Notifier<EstadoConferencia?> {
+  SessaoDeConferencia? _sessao;
+  LeitorDeTags? _leitor;
+  StreamSubscription<List<LeituraDeTag>>? _assinatura;
+
+  @override
+  EstadoConferencia? build() {
+    ref.onDispose(_encerrar);
+    return null;
+  }
+
+  /// Abre uma conferência nova da [sala] e começa a ler.
+  Future<void> iniciar(Sala sala) async {
+    await _encerrar();
+    final sessao = SessaoDeConferencia(
+      sala: sala.nome,
+      esperados: sala.esperados,
+    );
+    final leitor = ref.read(fabricaDeLeitorProvider)(sala);
+    _sessao = sessao;
+    _leitor = leitor;
+    _assinatura = leitor.lotes.listen((lote) {
+      sessao.registrar(lote);
+      state = _retrato(sala, lendo: true);
+    });
+    state = _retrato(sala, lendo: true);
+    await leitor.iniciar();
+  }
+
+  /// Para o leitor. O resultado continua na tela para o operador conferir.
+  Future<void> parar() async {
+    final atual = state;
+    await _leitor?.parar();
+    if (atual != null) state = _retrato(atual.sala, lendo: false);
+  }
+
+  /// Continua a leitura na mesma sessão (depois de [parar]).
+  Future<void> continuar() async {
+    final atual = state;
+    if (atual == null || _leitor == null) return;
+    state = _retrato(atual.sala, lendo: true);
+    await _leitor!.iniciar();
+  }
+
+  Future<void> _encerrar() async {
+    await _assinatura?.cancel();
+    await _leitor?.parar();
+    _assinatura = null;
+    _leitor = null;
+    _sessao = null;
+  }
+
+  EstadoConferencia _retrato(Sala sala, {required bool lendo}) {
+    final sessao = _sessao!;
+    return EstadoConferencia(
+      sala: sala,
+      resultado: sessao.resultado,
+      totalDeLeituras: sessao.totalDeLeituras,
+      leiturasRepetidas: sessao.leiturasRepetidas,
+      lendo: lendo,
+    );
+  }
+}

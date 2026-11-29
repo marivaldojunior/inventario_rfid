@@ -1,6 +1,6 @@
 name: inventario_rfid_core
 description: Domínio do App 5 — Conferência de inventário com RFID e NFC. Dart puro, sem Flutter.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 resolution: workspace
 

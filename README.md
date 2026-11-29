@@ -2,9 +2,9 @@
 
 App 5 do plano de estudos de Flutter com visão computacional e IA. O operador lê a tag NFC da sala, depois lê os itens por RFID ou código de barras, e o app mostra os itens que faltam e os itens que sobram. Um painel em Flutter Web mostra as conferências.
 
-**Fase atual:** Fase 0 — estrutura do monorepo, flavors, CI e a ponte mínima com o Kotlin (consulta do estado do NFC).
+**Fase atual:** Fase 1 — Domínio e simulador: sessão de conferência, leitor de tags em lotes e simulador RFID com leituras repetidas.
 
-**Próximo passo:** Fase 1 — Domínio e simulador: regra de conferência no _core e um simulador de leituras de tag.
+**Próximo passo:** Fase 2 — NFC: leitura da tag da sala e gravação de NDEF nas tags de localização.
 
 Módulos do `scanner-vc-ia-rfid` estudados neste app: `nfc`, `rfid`, `barcode-hardware`.
 
@@ -73,7 +73,7 @@ O release ainda assina com a chave de debug. Configure uma chave de release ante
 ## Roadmap
 
 - [x] **Fase 0 — Estrutura:** monorepo, flavors, CI e ponte mínima com o Kotlin.
-- [ ] **Fase 1 — Domínio e simulador:** regra de conferência no `_core` e um simulador que gera leituras de tag.
+- [x] **Fase 1 — Domínio e simulador:** regra de conferência no `_core` e um simulador que gera leituras de tag.
 - [ ] **Fase 2 — NFC:** leitura da tag da sala e gravação de NDEF nas tags de localização.
 - [ ] **Fase 3 — Leitura em massa:** Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
 - [ ] **Fase 4 — Offline:** conferências salvas no Drift e fila de sincronização.
