@@ -2,7 +2,7 @@
 
 App 5 do plano de estudos de Flutter com visão computacional e IA. O operador lê a tag NFC da sala, depois lê os itens por RFID ou código de barras, e o app mostra os itens que faltam e os itens que sobram. Um painel em Flutter Web mostra as conferências.
 
-**Fase atual:** Fase 2 — NFC: o app identifica a sala pela tag NFC da porta (Reader Mode) e grava o registro NDEF `sala:<código>` nas tags. Os itens ainda vêm do simulador RFID.
+**Fase atual:** Fase 2 — NFC: o app identifica a sala pela tag NFC da porta (Reader Mode) e grava o registro NDEF `sala:<código>` nas tags. Os itens vêm do simulador RFID ou da câmera (códigos de barras e QR Codes), e a sala também pode vir de um QR Code.
 
 **Próximo passo:** Fase 3 — Leitura em massa: Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
 
