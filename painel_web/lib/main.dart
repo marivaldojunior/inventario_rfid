@@ -1,86 +1,78 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 
-void main() => runApp(const PainelApp());
+import 'src/telas/painel_page.dart';
 
-class PainelApp extends StatelessWidget {
-  const PainelApp({super.key});
+void main() => runApp(const ProviderScope(child: PainelApp()));
+
+/// As rotas do painel.
+///
+/// - `/`: a lista.
+/// - `/conferencias/:id`: a lista com a conferência selecionada.
+///
+/// O painel usa a estratégia de URL padrão do Flutter Web, com `#`
+/// (`/#/conferencias/<id>`). Alternativa descartada por enquanto: a URL sem
+/// `#` (`usePathUrlStrategy`). Ela fica mais bonita, mas o servidor precisa
+/// devolver o `index.html` para qualquer caminho. O GitHub Pages não faz isso
+/// sozinho, e o deploy é a Fase 6. Veja o ADR 0005.
+GoRouter criarRotas({String localizacaoInicial = '/'}) => GoRouter(
+  initialLocation: localizacaoInicial,
+  routes: [
+    GoRoute(
+      path: '/',
+      // Sem animação entre as rotas: a lista e o detalhe são a mesma página
+      // (veja `PainelPage`). Com a animação padrão, a página inteira
+      // deslizaria a cada clique na lista do layout de 2 painéis.
+      pageBuilder: (context, state) =>
+          const NoTransitionPage(child: PainelPage()),
+    ),
+    GoRoute(
+      path: '/conferencias/:id',
+      pageBuilder: (context, state) => NoTransitionPage(
+        child: PainelPage(idSelecionado: state.pathParameters['id']),
+      ),
+    ),
+  ],
+  // Um caminho desconhecido mostra a lista, em vez da página de erro.
+  errorPageBuilder: (context, state) =>
+      const NoTransitionPage(child: PainelPage()),
+);
+
+class PainelApp extends StatefulWidget {
+  const PainelApp({this.localizacaoInicial = '/', super.key});
+
+  /// Para os testes abrirem o painel direto num link.
+  final String localizacaoInicial;
+
+  @override
+  State<PainelApp> createState() => _PainelAppState();
+}
+
+class _PainelAppState extends State<PainelApp> {
+  // O `GoRouter` fica no `State`: ele guarda a navegação e não pode ser
+  // recriado a cada `build`.
+  late final _rotas = criarRotas(localizacaoInicial: widget.localizacaoInicial);
+
+  @override
+  void dispose() {
+    _rotas.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'Painel de inventário',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueGrey),
       ),
-      home: const PainelPage(),
-    );
-  }
-}
-
-/// Fase 0: mostra uma conferência de exemplo calculada pelo mesmo `_core` do
-/// app mobile. A Fase 5 troca o exemplo pelos dados sincronizados.
-class PainelPage extends StatelessWidget {
-  const PainelPage({super.key});
-
-  static final exemplo = conferir(
-    esperados: {'EPC-001', 'EPC-002', 'EPC-003', 'EPC-004'},
-    lidos: ['EPC-001', 'EPC-003', 'EPC-004', 'EPC-999'],
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Painel de inventário')),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text('Sala 101 · exemplo', style: tema.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(value: exemplo.progresso),
-          const SizedBox(height: 16),
-          // Wrap: os cartões ficam lado a lado no desktop e empilhados no celular.
-          Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            children: [
-              _Indicador(titulo: 'Encontrados', itens: exemplo.encontrados),
-              _Indicador(titulo: 'Faltando', itens: exemplo.faltando),
-              _Indicador(titulo: 'Sobrando', itens: exemplo.sobrando),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Indicador extends StatelessWidget {
-  const _Indicador({required this.titulo, required this.itens});
-
-  final String titulo;
-  final Set<String> itens;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return SizedBox(
-      width: 240,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(titulo, style: tema.textTheme.labelLarge),
-              Text('${itens.length}', style: tema.textTheme.displaySmall),
-              for (final item in itens) Text(item),
-            ],
-          ),
-        ),
-      ),
+      // Português no seletor de período e nos textos do Material.
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      routerConfig: _rotas,
     );
   }
 }

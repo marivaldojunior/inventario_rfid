@@ -1,7 +1,7 @@
 name: inventario_rfid_web
 description: Painel web do App 5 — conferências de inventário.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 resolution: workspace
 
 environment:
@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.0.2
+  http: ^1.6.0
   inventario_rfid_core:
     path: ../packages/inventario_rfid_core
   material_ui: ^1.11.1
@@ -21,3 +24,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Conferências de exemplo no formato JSON 1 (o mesmo que o app envia).
+    # Veja o ADR 0005.
+    - assets/conferencias_exemplo.json

@@ -1,0 +1,499 @@
+[
+  {
+    "formato": 1,
+    "id": "3f1c2a9e-7b4d-4c1a-9e2f-5a6b7c8d9e01",
+    "sala": {
+      "codigo": "101",
+      "nome": "Almoxarifado"
+    },
+    "operador": null,
+    "estado": "concluida",
+    "inicio": "2026-11-10T12:00:00.000Z",
+    "fim": "2026-11-10T12:14:31.000Z",
+    "esperados": [
+      "PAT-0001",
+      "PAT-0002",
+      "PAT-0003",
+      "PAT-0004",
+      "PAT-0005",
+      "PAT-0006"
+    ],
+    "leituras": [
+      {
+        "codigo": "PAT-0001",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:01:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0002",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:02:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0003",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:03:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0004",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:04:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0005",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:05:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0006",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:06:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      }
+    ],
+    "resumo": {
+      "lidos": 6,
+      "encontrados": 6,
+      "faltando": [],
+      "sobrando": [],
+      "totalDeLeituras": 6
+    }
+  },
+  {
+    "formato": 1,
+    "id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f02",
+    "sala": {
+      "codigo": "101",
+      "nome": "Almoxarifado"
+    },
+    "operador": null,
+    "estado": "concluida",
+    "inicio": "2026-11-24T13:30:00.000Z",
+    "fim": "2026-11-24T13:41:05.000Z",
+    "esperados": [
+      "PAT-0001",
+      "PAT-0002",
+      "PAT-0003",
+      "PAT-0004",
+      "PAT-0005",
+      "PAT-0006"
+    ],
+    "leituras": [
+      {
+        "codigo": "PAT-0001",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-24T13:31:00.000Z",
+        "rssi": null,
+        "vezes": 2
+      },
+      {
+        "codigo": "PAT-0002",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-24T13:32:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0003",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-24T13:33:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0005",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-24T13:34:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0006",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-24T13:35:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0201",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-24T13:39:40.000Z",
+        "rssi": null,
+        "vezes": 1
+      }
+    ],
+    "resumo": {
+      "lidos": 6,
+      "encontrados": 5,
+      "faltando": [
+        "PAT-0004"
+      ],
+      "sobrando": [
+        "PAT-0201"
+      ],
+      "totalDeLeituras": 7
+    }
+  },
+  {
+    "formato": 1,
+    "id": "c4e5f6a7-2b3c-4d5e-9f0a-1b2c3d4e5f03",
+    "sala": {
+      "codigo": "102",
+      "nome": "Sala de reuniões"
+    },
+    "operador": null,
+    "estado": "concluida",
+    "inicio": "2026-11-18T17:05:00.000Z",
+    "fim": "2026-11-18T17:09:12.000Z",
+    "esperados": [
+      "PAT-0101",
+      "PAT-0102",
+      "PAT-0103",
+      "PAT-0104"
+    ],
+    "leituras": [
+      {
+        "codigo": "PAT-0101",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-18T17:05:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0102",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-18T17:06:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0103",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-18T17:07:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0104",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-18T17:08:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      }
+    ],
+    "resumo": {
+      "lidos": 4,
+      "encontrados": 4,
+      "faltando": [],
+      "sobrando": [],
+      "totalDeLeituras": 4
+    }
+  },
+  {
+    "formato": 1,
+    "id": "d5f6a7b8-3c4d-4e5f-8a1b-2c3d4e5f6a04",
+    "sala": {
+      "codigo": "102",
+      "nome": "Sala de reuniões"
+    },
+    "operador": null,
+    "estado": "em_andamento",
+    "inicio": "2026-11-29T14:00:00.000Z",
+    "fim": null,
+    "esperados": [
+      "PAT-0101",
+      "PAT-0102",
+      "PAT-0103",
+      "PAT-0104"
+    ],
+    "leituras": [
+      {
+        "codigo": "PAT-0101",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-29T14:01:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0103",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-29T14:02:30.000Z",
+        "rssi": null,
+        "vezes": 1
+      }
+    ],
+    "resumo": {
+      "lidos": 2,
+      "encontrados": 2,
+      "faltando": [
+        "PAT-0102",
+        "PAT-0104"
+      ],
+      "sobrando": [],
+      "totalDeLeituras": 2
+    }
+  },
+  {
+    "formato": 1,
+    "id": "e6a7b8c9-4d5e-4f6a-9b2c-3d4e5f6a7b05",
+    "sala": {
+      "codigo": "201",
+      "nome": "Laboratório"
+    },
+    "operador": "Equipe de inventário",
+    "estado": "concluida",
+    "inicio": "2026-11-27T11:20:00.000Z",
+    "fim": "2026-11-27T11:21:48.000Z",
+    "esperados": [
+      "E2801160600002040000A001",
+      "E2801160600002040000A002",
+      "E2801160600002040000A003",
+      "E2801160600002040000A004",
+      "E2801160600002040000A005"
+    ],
+    "leituras": [
+      {
+        "codigo": "E2801160600002040000A001",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-27T11:20:01.000Z",
+        "rssi": -51,
+        "vezes": 48
+      },
+      {
+        "codigo": "E2801160600002040000A002",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-27T11:20:02.000Z",
+        "rssi": -54,
+        "vezes": 59
+      },
+      {
+        "codigo": "E2801160600002040000A003",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-27T11:20:03.000Z",
+        "rssi": -57,
+        "vezes": 70
+      },
+      {
+        "codigo": "E2801160600002040000A004",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-27T11:20:04.000Z",
+        "rssi": -60,
+        "vezes": 81
+      },
+      {
+        "codigo": "E28011606000020400009999",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-27T11:20:09.000Z",
+        "rssi": -71,
+        "vezes": 12
+      }
+    ],
+    "resumo": {
+      "lidos": 5,
+      "encontrados": 4,
+      "faltando": [
+        "E2801160600002040000A005"
+      ],
+      "sobrando": [
+        "E28011606000020400009999"
+      ],
+      "totalDeLeituras": 270
+    }
+  },
+  {
+    "formato": 1,
+    "id": "f7b8c9d0-5e6f-4a7b-8c3d-4e5f6a7b8c06",
+    "sala": {
+      "codigo": "201",
+      "nome": "Laboratório de química"
+    },
+    "operador": null,
+    "estado": "concluida",
+    "inicio": "2026-11-05T19:45:00.000Z",
+    "fim": "2026-11-05T19:52:00.000Z",
+    "esperados": [
+      "E2801160600002040000A001",
+      "E2801160600002040000A002",
+      "E2801160600002040000A003",
+      "E2801160600002040000A004",
+      "E2801160600002040000A005"
+    ],
+    "leituras": [
+      {
+        "codigo": "E2801160600002040000A001",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-05T19:46:01.000Z",
+        "rssi": -55,
+        "vezes": 20
+      },
+      {
+        "codigo": "E2801160600002040000A002",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-05T19:46:02.000Z",
+        "rssi": -55,
+        "vezes": 20
+      },
+      {
+        "codigo": "E2801160600002040000A003",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-05T19:46:03.000Z",
+        "rssi": -55,
+        "vezes": 20
+      },
+      {
+        "codigo": "E2801160600002040000A004",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-05T19:46:04.000Z",
+        "rssi": -55,
+        "vezes": 20
+      },
+      {
+        "codigo": "E2801160600002040000A005",
+        "origem": "rfid",
+        "primeiraLeitura": "2026-11-05T19:46:05.000Z",
+        "rssi": -55,
+        "vezes": 20
+      }
+    ],
+    "resumo": {
+      "lidos": 5,
+      "encontrados": 5,
+      "faltando": [],
+      "sobrando": [],
+      "totalDeLeituras": 100
+    }
+  },
+  {
+    "formato": 2,
+    "id": "0a1b2c3d-0000-4000-8000-000000000007",
+    "sala": {
+      "codigo": "101",
+      "nome": "Almoxarifado"
+    },
+    "operador": null,
+    "estado": "concluida",
+    "inicio": "2026-11-10T12:00:00.000Z",
+    "fim": "2026-11-10T12:14:31.000Z",
+    "esperados": [
+      "PAT-0001",
+      "PAT-0002",
+      "PAT-0003",
+      "PAT-0004",
+      "PAT-0005",
+      "PAT-0006"
+    ],
+    "leituras": [
+      {
+        "codigo": "PAT-0001",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:01:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0002",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:02:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0003",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:03:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0004",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:04:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0005",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:05:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0006",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-10T12:06:10.000Z",
+        "rssi": null,
+        "vezes": 1
+      }
+    ],
+    "resumo": {
+      "lidos": 6,
+      "encontrados": 6,
+      "faltando": [],
+      "sobrando": [],
+      "totalDeLeituras": 6
+    }
+  },
+  {
+    "formato": 1,
+    "id": "0a1b2c3d-0000-4000-8000-000000000008",
+    "operador": null,
+    "estado": "concluida",
+    "inicio": "2026-11-18T17:05:00.000Z",
+    "fim": "2026-11-18T17:09:12.000Z",
+    "esperados": [
+      "PAT-0101",
+      "PAT-0102",
+      "PAT-0103",
+      "PAT-0104"
+    ],
+    "leituras": [
+      {
+        "codigo": "PAT-0101",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-18T17:05:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0102",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-18T17:06:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0103",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-18T17:07:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      },
+      {
+        "codigo": "PAT-0104",
+        "origem": "codigo_de_barras",
+        "primeiraLeitura": "2026-11-18T17:08:00.000Z",
+        "rssi": null,
+        "vezes": 1
+      }
+    ],
+    "resumo": {
+      "lidos": 4,
+      "encontrados": 4,
+      "faltando": [],
+      "sobrando": [],
+      "totalDeLeituras": 4
+    }
+  }
+]

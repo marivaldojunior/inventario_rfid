@@ -2,9 +2,9 @@
 
 App 5 do plano de estudos de Flutter com visão computacional e IA. O operador lê a tag NFC da sala, depois lê os itens por RFID ou código de barras, e o app mostra os itens que faltam e os itens que sobram. Um painel em Flutter Web mostra as conferências.
 
-**Fase atual:** Fase 4 — Offline: as conferências ficam salvas no Drift desde o início da leitura, e o app oferece "Retomar" depois de fechar. Ao concluir, a conferência entra numa fila de envio com chave de idempotência e backoff exponencial com jitter. Ainda não existe backend: o flavor dev usa um servidor falso, e o prod tem um adapter HTTP pronto (ADR 0004). Os itens vêm do simulador RFID, da câmera ou do DataWedge da Zebra, e a sala vem da tag NFC ou de um QR Code.
+**Fase atual:** Fase 5 — Painel web: o painel em Flutter Web lista as conferências com filtros (busca, estado, divergência, sala e período) e mostra o detalhe de cada uma, com o histórico da sala. Ele lê o mesmo JSON que o app envia, com o `_core` compartilhado, e ignora com aviso os registros que não consegue ler. O layout tem 2 painéis a partir de 840 px (ADR 0005). Sem backend, o painel usa dados de exemplo. No app, as conferências ficam offline no Drift, com uma fila de envio idempotente (ADR 0004).
 
-**Próximo passo:** Fase 5 — Painel web: lista de conferências, filtros e detalhe por sala, com o `_core` compartilhado.
+**Próximo passo:** Fase 6 — Deploy: Flutter Web no Firebase Hosting ou no GitHub Pages.
 
 Módulos do `scanner-vc-ia-rfid` estudados neste app: `nfc`, `rfid`, `barcode-hardware`.
 
@@ -99,6 +99,18 @@ A câmera é mais uma fonte da conferência, ao lado do simulador RFID e do cole
 - A conferência, a sessão e a tela não mudaram: só a fábrica do leitor escolhe a fonte. Este é o ganho da interface `LeitorDeTags` criada na Fase 1.
 - O Kotlin envia cada código uma vez por aparição (`DetectorDeAparicao`), e a `SessaoDeConferencia` conta cada código uma vez.
 
+## Painel web (Fase 5)
+
+| Recurso | Como funciona |
+| --- | --- |
+| Fonte | `FonteDeExemplo` lê `painel_web/assets/conferencias_exemplo.json`. Com `--dart-define=URL_DO_SERVIDOR`, a `FonteHttp` lê `GET <url>/conferencias`. |
+| Leitura | Cada registro passa pelo `decodificarConferencia` do `_core`. Um formato mais novo ou um campo inválido vai para a lista de ignorados e não derruba a lista. |
+| Filtros | Busca sem acento, estado, com ou sem divergência, sala e período (pela data local). |
+| Rotas | `go_router` com `#`: o link `#/conferencias/<id>` abre a conferência. |
+| Layout | Lista e detalhe lado a lado a partir de 840 px; um de cada vez no celular. |
+
+Veja as decisões no [ADR 0005](docs/adr/0005-painel-web-fonte-rotas-e-layout.md) e como rodar no [README do painel](painel_web/README.md).
+
 ## Roadmap
 
 - [x] **Fase 0 — Estrutura:** monorepo, flavors, CI e ponte mínima com o Kotlin.
@@ -106,7 +118,7 @@ A câmera é mais uma fonte da conferência, ao lado do simulador RFID e do cole
 - [x] **Fase 2 — NFC:** leitura da tag da sala e gravação de NDEF nas tags de localização.
 - [x] **Fase 3 — Leitura em massa:** Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
 - [x] **Fase 4 — Offline:** conferências salvas no Drift e fila de sincronização.
-- [ ] **Fase 5 — Painel web:** lista de conferências, filtros e detalhe por sala, com o `_core` compartilhado.
+- [x] **Fase 5 — Painel web:** lista de conferências, filtros e detalhe por sala, com o `_core` compartilhado.
 - [ ] **Fase 6 — Deploy:** Flutter Web no Firebase Hosting ou no GitHub Pages.
 
 ## Cuidados
