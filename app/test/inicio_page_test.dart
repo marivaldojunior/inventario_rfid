@@ -7,6 +7,8 @@ import 'package:inventario_rfid_app/src/features/nfc/identificar_sala_page.dart'
 import 'package:inventario_rfid_app/src/providers.dart';
 import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 
+import 'apoio/offline.dart';
+
 void main() {
   testWidgets('mostra o estado do NFC e consulta de novo', (tester) async {
     // A tela inicial ficou mais longa (seletor da fonte e QR Code): uma tela
@@ -16,7 +18,10 @@ void main() {
     final leitor = LeitorNfcFake(EstadoNfc.desligado);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [leitorNfcProvider.overrideWithValue(leitor)],
+        overrides: [
+          leitorNfcProvider.overrideWithValue(leitor),
+          ...sobrescritasOffline(),
+        ],
         child: const MaterialApp(home: InicioPage()),
       ),
     );
@@ -35,7 +40,10 @@ void main() {
     final leitor = LeitorNfcFake();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [leitorNfcProvider.overrideWithValue(leitor)],
+        overrides: [
+          leitorNfcProvider.overrideWithValue(leitor),
+          ...sobrescritasOffline(),
+        ],
         child: const MaterialApp(home: InicioPage()),
       ),
     );

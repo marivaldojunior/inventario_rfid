@@ -13,6 +13,8 @@ import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 import 'package:inventario_rfid_native/inventario_rfid_native.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'apoio/offline.dart';
+
 /// A ponte nativa falsa: o teste emite os lotes que o Kotlin emitiria. Os
 /// métodos que o DataWedge não usa caem no `noSuchMethod`.
 final class _PlataformaFake implements PlataformaNativa {
@@ -96,6 +98,7 @@ void main() {
         LeitorDeTagsDataWedge(plataforma: plataforma),
       ),
       estadoNfcProvider.overrideWith((ref) async => EstadoNfc.ligado),
+      ...sobrescritasOffline(),
     ];
 
     setUp(() => plataforma = _PlataformaFake());

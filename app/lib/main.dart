@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'src/features/inicio/inicio_page.dart';
+import 'src/features/sincronizacao/sincronizacao_notifier.dart';
 import 'src/providers.dart';
 
 void main() {
@@ -14,6 +15,10 @@ class App extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ambiente = ref.watch(ambienteProvider);
+    // Mantém o worker de sincronização vivo desde a abertura do app. Um
+    // `listen` (e não um `watch`): o estado do worker muda a cada envio, e o
+    // MaterialApp inteiro não precisa ser reconstruído.
+    ref.listen(sincronizacaoProvider, (_, _) {});
     return MaterialApp(
       title: ambiente.nomeDoApp,
       debugShowCheckedModeBanner: false,

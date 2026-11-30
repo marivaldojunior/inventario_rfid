@@ -12,6 +12,8 @@ import 'package:inventario_rfid_app/src/providers.dart';
 import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'apoio/offline.dart';
+
 /// Leitor controlado pelo teste, sem timer (o `SimuladorDeLeitor` usa um).
 final class _CameraFake implements LeitorDeTags {
   final _controller = StreamController<List<LeituraDeTag>>.broadcast();
@@ -54,6 +56,7 @@ void main() {
     previewDaCameraProvider.overrideWithValue(_previewFalso),
     permissaoDaCameraProvider.overrideWithValue(_PermissaoFake(permitida)),
     estadoNfcProvider.overrideWith((ref) async => EstadoNfc.ligado),
+    ...sobrescritasOffline(),
   ];
 
   setUp(() => camera = _CameraFake());

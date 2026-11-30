@@ -1,0 +1,17 @@
+# Opções do gerador do Drift (drift_dev).
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # O padrão do Drift guarda o DateTime como inteiro em SEGUNDOS: os
+          # milissegundos das leituras se perdem. Em texto (ISO 8601), a data
+          # guarda a fração e fica legível numa consulta manual ao banco.
+          store_date_time_values_as_text: true
+          # Para o "dart run drift_dev make-migrations" (ADR 0004): ele salva
+          # o esquema de cada versão em drift_schemas/ e gera os passos da
+          # migração e os testes de migração em test/drift/.
+          databases:
+            banco_local: lib/src/infra/banco/banco_local.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

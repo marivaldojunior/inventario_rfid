@@ -7,6 +7,8 @@ import 'package:inventario_rfid_app/src/providers.dart';
 import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'apoio/offline.dart';
+
 void main() {
   late LeitorNfcFake leitor;
 
@@ -16,7 +18,10 @@ void main() {
   Future<void> abrir(WidgetTester tester, Widget pagina) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [leitorNfcProvider.overrideWithValue(leitor)],
+        overrides: [
+          leitorNfcProvider.overrideWithValue(leitor),
+          ...sobrescritasOffline(),
+        ],
         child: MaterialApp(home: pagina),
       ),
     );

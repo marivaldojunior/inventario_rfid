@@ -1,5 +1,6 @@
 import '../leitura/leitor_de_tags.dart';
 import 'conferencia.dart';
+import 'registro_de_conferencia.dart';
 
 /// Uma conferência em andamento numa sala.
 ///
@@ -16,26 +17,64 @@ import 'conferencia.dart';
 final class SessaoDeConferencia {
   SessaoDeConferencia({required this.sala, required this.esperados});
 
+  /// Recria a sessão a partir das leituras salvas (Fase 4: retomada depois
+  /// que o app fechou). As próximas leituras continuam a mesma contagem.
+  SessaoDeConferencia.retomada({
+    required this.sala,
+    required this.esperados,
+    required Iterable<LeituraRegistrada> leituras,
+  }) {
+    for (final l in leituras) {
+      _primeiras[l.codigo] = LeituraDeTag(
+        codigo: l.codigo,
+        origem: l.origem,
+        dataHora: l.primeiraLeitura,
+        rssi: l.rssi,
+      );
+      _vezes[l.codigo] = l.vezes;
+      _totalDeLeituras += l.vezes;
+    }
+  }
+
   final String sala;
   final Set<String> esperados;
 
-  final _lidos = <String>{};
+  // Um Map (e não um Set) desde a Fase 4: a conferência salva precisa da
+  // origem e da hora da primeira leitura de cada código. O Map do Dart
+  // mantém a ordem de inserção, então a lista sai na ordem da leitura.
+  final _primeiras = <String, LeituraDeTag>{};
+  final _vezes = <String, int>{};
   var _totalDeLeituras = 0;
 
   int get totalDeLeituras => _totalDeLeituras;
 
-  int get codigosUnicos => _lidos.length;
+  int get codigosUnicos => _primeiras.length;
 
-  int get leiturasRepetidas => _totalDeLeituras - _lidos.length;
+  int get leiturasRepetidas => _totalDeLeituras - _primeiras.length;
 
   /// Registra um lote e devolve quantos códigos novos ele trouxe.
   int registrar(List<LeituraDeTag> lote) {
     _totalDeLeituras += lote.length;
-    final antes = _lidos.length;
-    _lidos.addAll(lote.map((l) => l.codigo));
-    return _lidos.length - antes;
+    final antes = _primeiras.length;
+    for (final leitura in lote) {
+      _primeiras.putIfAbsent(leitura.codigo, () => leitura);
+      _vezes.update(leitura.codigo, (v) => v + 1, ifAbsent: () => 1);
+    }
+    return _primeiras.length - antes;
   }
 
   ResultadoConferencia get resultado =>
-      conferir(esperados: esperados, lidos: _lidos);
+      conferir(esperados: esperados, lidos: _primeiras.keys);
+
+  /// Um código por entrada, na ordem da primeira leitura, para salvar.
+  List<LeituraRegistrada> get leituras => [
+    for (final l in _primeiras.values)
+      LeituraRegistrada(
+        codigo: l.codigo,
+        origem: l.origem,
+        primeiraLeitura: l.dataHora,
+        rssi: l.rssi,
+        vezes: _vezes[l.codigo]!,
+      ),
+  ];
 }

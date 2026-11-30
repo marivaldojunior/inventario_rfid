@@ -5,12 +5,17 @@ import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 import '../../providers.dart';
 import '../conferencia/conferencia_notifier.dart';
 import '../conferencia/conferencia_page.dart';
+import '../conferencias_salvas/apresentacao.dart';
+import '../conferencias_salvas/conferencias_salvas_page.dart';
 import '../nfc/gravar_tag_page.dart';
 import '../nfc/identificar_sala_page.dart';
 import '../qrcode/identificar_sala_por_qr_page.dart';
 
 /// Tela inicial: escolhe a fonte das leituras dos itens, identifica a sala
 /// (tag NFC ou QR Code), lista as salas para conferir e mostra o estado do NFC.
+///
+/// Fase 4: oferece "retomar" uma conferência em andamento que ficou salva
+/// (o app fechou no meio) e abre a lista das conferências salvas.
 class InicioPage extends ConsumerWidget {
   const InicioPage({super.key});
 
@@ -61,6 +66,51 @@ class InicioPage extends ConsumerWidget {
       FonteDeItens.simuladorRfid => abrir(ConferenciaPage(sala: sala)),
     };
 
+    // A conferência em andamento mais recente vem do mesmo stream da lista
+    // das salvas: o cartão some sozinho quando ela é concluída ou descartada.
+    final salvas = ref.watch(conferenciasSalvasProvider).value ?? const [];
+    final emAndamento = salvas
+        .map((s) => s.conferencia)
+        .where((c) => c.estado == EstadoDaConferencia.emAndamento)
+        .firstOrNull;
+    final naFila = salvas
+        .where((s) => s.envio?.estado != null)
+        .where((s) => s.envio!.estado != EstadoDoEnvio.enviado)
+        .length;
+
+    Future<void> retomar(RegistroDeConferencia conferencia) async {
+      final sala = await ref
+          .read(conferenciaProvider.notifier)
+          .retomar(conferencia);
+      if (context.mounted) abrirConferencia(sala);
+    }
+
+    Future<void> descartar(RegistroDeConferencia conferencia) async {
+      final confirmou = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Descartar a conferência?'),
+          content: Text(
+            'As leituras da ${conferencia.nomeDaSala} serão apagadas do '
+            'aparelho.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Descartar'),
+            ),
+          ],
+        ),
+      );
+      if (confirmou == true) {
+        await ref.read(conferenciaProvider.notifier).descartar(conferencia.id);
+      }
+    }
+
     // Só consulta o DataWedge quando o operador escolhe essa fonte.
     final dataWedge = fonte == FonteDeItens.dataWedge
         ? ref.watch(dataWedgeDisponivelProvider)
@@ -71,6 +121,14 @@ class InicioPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (emAndamento != null) ...[
+            _CartaoDeRetomada(
+              conferencia: emAndamento,
+              aoRetomar: () => retomar(emAndamento),
+              aoDescartar: () => descartar(emAndamento),
+            ),
+            const SizedBox(height: 16),
+          ],
           FilledButton.icon(
             onPressed: () => abrir(const IdentificarSalaPage()),
             icon: const Icon(Icons.nfc),
@@ -87,6 +145,16 @@ class InicioPage extends ConsumerWidget {
             onPressed: () => abrir(const GravarTagPage()),
             icon: const Icon(Icons.edit_note),
             label: const Text('Gravar tag da sala'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => abrir(const ConferenciasSalvasPage()),
+            icon: const Icon(Icons.cloud_upload_outlined),
+            label: Text(
+              naFila == 0
+                  ? 'Conferências salvas'
+                  : 'Conferências salvas ($naFila na fila)',
+            ),
           ),
           const SizedBox(height: 24),
           Text('Leitura dos itens', style: tema.textTheme.titleMedium),
@@ -180,4 +248,57 @@ class InicioPage extends ConsumerWidget {
     EstadoNfc.desligado => 'Desligado: ligue nas configurações do Android',
     EstadoNfc.ligado => 'Ligado',
   };
+}
+
+/// Oferece retomar a conferência que ficou em andamento.
+class _CartaoDeRetomada extends StatelessWidget {
+  const _CartaoDeRetomada({
+    required this.conferencia,
+    required this.aoRetomar,
+    required this.aoDescartar,
+  });
+
+  final RegistroDeConferencia conferencia;
+  final VoidCallback aoRetomar;
+  final VoidCallback aoDescartar;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final r = conferencia.resultado;
+    return Card(
+      color: tema.colorScheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Conferência em andamento', style: tema.textTheme.titleMedium),
+            Text(
+              '${conferencia.nomeDaSala} · iniciada em '
+              '${formatarDataHora(conferencia.inicio)} · '
+              '${r.encontrados.length}/${conferencia.esperados.length} '
+              'encontrados',
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: aoDescartar,
+                  child: const Text('Descartar'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.icon(
+                  onPressed: aoRetomar,
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('Retomar'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

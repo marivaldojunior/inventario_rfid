@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Fase 4: envio das conferências por HTTP. O Flutter só põe a INTERNET
+         nos manifestos de debug e profile (para o hot reload). Sem esta linha,
+         o build release falha todo envio. O ACCESS_NETWORK_STATE vem do
+         manifesto do connectivity_plus. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"

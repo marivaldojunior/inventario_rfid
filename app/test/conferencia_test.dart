@@ -5,6 +5,8 @@ import 'package:inventario_rfid_app/src/features/conferencia/conferencia_page.da
 import 'package:inventario_rfid_core/inventario_rfid_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'apoio/offline.dart';
+
 void main() {
   final sala = Sala(
     codigo: 'T1',
@@ -28,6 +30,7 @@ void main() {
       ProviderScope(
         overrides: [
           fabricaDeLeitorProvider.overrideWithValue((_, _) => simulador),
+          ...sobrescritasOffline(),
         ],
         child: MaterialApp(home: ConferenciaPage(sala: sala)),
       ),

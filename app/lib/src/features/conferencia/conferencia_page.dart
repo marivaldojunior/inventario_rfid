@@ -19,8 +19,33 @@ class ConferenciaPage extends ConsumerWidget {
     // A página só mostra a conferência da própria sala.
     final daSala = estado?.sala == sala ? estado : null;
 
+    Future<void> concluir() async {
+      // Pega o messenger antes do `await`: depois do `pop`, o `context`
+      // desta tela não vale mais.
+      final mensageiro = ScaffoldMessenger.of(context);
+      final navegador = Navigator.of(context);
+      final concluida = await notifier.concluir();
+      if (concluida == null) return;
+      mensageiro.showSnackBar(
+        const SnackBar(
+          content: Text('Conferência salva. O envio está na fila.'),
+        ),
+      );
+      if (navegador.canPop()) navegador.pop();
+    }
+
     return Scaffold(
-      appBar: AppBar(title: Text(sala.nome)),
+      appBar: AppBar(
+        title: Text(sala.nome),
+        actions: [
+          if (daSala != null)
+            TextButton.icon(
+              onPressed: concluir,
+              icon: const Icon(Icons.check),
+              label: const Text('Concluir'),
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: switch (daSala) {
           null => () => notifier.iniciar(sala),

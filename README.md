@@ -2,9 +2,9 @@
 
 App 5 do plano de estudos de Flutter com visão computacional e IA. O operador lê a tag NFC da sala, depois lê os itens por RFID ou código de barras, e o app mostra os itens que faltam e os itens que sobram. Um painel em Flutter Web mostra as conferências.
 
-**Fase atual:** Fase 3 — Leitura em massa: num coletor Zebra, os itens chegam pelas Intents do DataWedge (RFID e código de barras), em lotes de 150 ms, e cada tag conta uma vez (ADR 0003). A sala vem da tag NFC ou de um QR Code, e os itens também podem vir do simulador RFID ou da câmera.
+**Fase atual:** Fase 4 — Offline: as conferências ficam salvas no Drift desde o início da leitura, e o app oferece "Retomar" depois de fechar. Ao concluir, a conferência entra numa fila de envio com chave de idempotência e backoff exponencial com jitter. Ainda não existe backend: o flavor dev usa um servidor falso, e o prod tem um adapter HTTP pronto (ADR 0004). Os itens vêm do simulador RFID, da câmera ou do DataWedge da Zebra, e a sala vem da tag NFC ou de um QR Code.
 
-**Próximo passo:** Fase 4 — Offline: conferências salvas no Drift e fila de sincronização.
+**Próximo passo:** Fase 5 — Painel web: lista de conferências, filtros e detalhe por sala, com o `_core` compartilhado.
 
 Módulos do `scanner-vc-ia-rfid` estudados neste app: `nfc`, `rfid`, `barcode-hardware`.
 
@@ -105,7 +105,7 @@ A câmera é mais uma fonte da conferência, ao lado do simulador RFID e do cole
 - [x] **Fase 1 — Domínio e simulador:** regra de conferência no `_core` e um simulador que gera leituras de tag.
 - [x] **Fase 2 — NFC:** leitura da tag da sala e gravação de NDEF nas tags de localização.
 - [x] **Fase 3 — Leitura em massa:** Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
-- [ ] **Fase 4 — Offline:** conferências salvas no Drift e fila de sincronização.
+- [x] **Fase 4 — Offline:** conferências salvas no Drift e fila de sincronização.
 - [ ] **Fase 5 — Painel web:** lista de conferências, filtros e detalhe por sala, com o `_core` compartilhado.
 - [ ] **Fase 6 — Deploy:** Flutter Web no Firebase Hosting ou no GitHub Pages.
 

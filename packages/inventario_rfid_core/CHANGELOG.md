@@ -1,3 +1,7 @@
+## 0.5.0
+
+- Fase 4 — Offline: `RegistroDeConferencia` e `LeituraRegistrada` (uma linha por código, com a origem e a hora da primeira leitura), `SessaoDeConferencia.retomada` e `leituras`. Formato JSON versionado (`versaoDoFormato`, `codificarConferencia`, `decodificarConferencia`), lido também pelo painel web. Fila de envio com regras puras (`ItemDaFila`, `EstadoDoEnvio`, `PoliticaDeReenvio` com backoff exponencial, full jitter e limite de tentativas), chave de idempotência (`gerarUuidV4`), `Sincronizador`, interfaces `RepositorioDeConferencias` e `ServidorDeConferencias` e os fakes (`RepositorioDeConferenciasEmMemoria`, `ServidorDeConferenciasFake` com latência, falhas, timeouts e respostas perdidas).
+
 ## 0.4.0
 
 - Fase 3 — Leitura em massa: `IntentDataWedge`, `interpretarDataWedge` e `interpretarLoteDataWedge` (origem, vários EPCs por Intent, `decode_data` como reserva) e `normalizarEpc` (hex maiúsculo, sem espaços). A `SessaoDeConferencia` continua a ser a única regra de duplicados. Teste de carga com 5.000 leituras.
