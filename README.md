@@ -2,9 +2,9 @@
 
 App 5 do plano de estudos de Flutter com visão computacional e IA. O operador lê a tag NFC da sala, depois lê os itens por RFID ou código de barras, e o app mostra os itens que faltam e os itens que sobram. Um painel em Flutter Web mostra as conferências.
 
-**Fase atual:** Fase 5 — Painel web: o painel em Flutter Web lista as conferências com filtros (busca, estado, divergência, sala e período) e mostra o detalhe de cada uma, com o histórico da sala. Ele lê o mesmo JSON que o app envia, com o `_core` compartilhado, e ignora com aviso os registros que não consegue ler. O layout tem 2 painéis a partir de 840 px (ADR 0005). Sem backend, o painel usa dados de exemplo. No app, as conferências ficam offline no Drift, com uma fila de envio idempotente (ADR 0004).
+**Fase atual:** Fase 6 — Deploy: um workflow do GitHub Actions testa e publica o painel web no GitHub Pages, em https://marivaldojunior.github.io/inventario_rfid/ (ADR 0006). O painel lista as conferências com filtros e detalhe por sala, com o `_core` compartilhado (ADR 0005). No app, as conferências ficam offline no Drift, com uma fila de envio idempotente (ADR 0004).
 
-**Próximo passo:** Fase 6 — Deploy: Flutter Web no Firebase Hosting ou no GitHub Pages.
+**Próximo passo:** todas as fases do roadmap estão prontas. Falta um backend real para a fila de envio e o painel, e o teste no aparelho (NFC e DataWedge).
 
 Módulos do `scanner-vc-ia-rfid` estudados neste app: `nfc`, `rfid`, `barcode-hardware`.
 
@@ -111,6 +111,20 @@ A câmera é mais uma fonte da conferência, ao lado do simulador RFID e do cole
 
 Veja as decisões no [ADR 0005](docs/adr/0005-painel-web-fonte-rotas-e-layout.md) e como rodar no [README do painel](painel_web/README.md).
 
+## Deploy do painel (Fase 6)
+
+O workflow `deploy-painel.yaml` roda num push na `main` que muda o painel, o `_core` ou as dependências, e também pelo botão "Run workflow" da aba Actions.
+
+1. Roda os testes do painel.
+2. Gera o build com `--base-href /inventario_rfid/`.
+3. Publica o artefato no GitHub Pages.
+
+- A URL com `#` faz o link direto funcionar no GitHub Pages, sem reescrever caminhos no servidor.
+- Para testar o subcaminho no Windows (Git Bash), use `MSYS_NO_PATHCONV=1 flutter build web --base-href /inventario_rfid/`.
+- O painel publicado mostra os dados de exemplo, até existir um backend.
+
+Veja as decisões no [ADR 0006](docs/adr/0006-deploy-do-painel-no-github-pages.md).
+
 ## Roadmap
 
 - [x] **Fase 0 — Estrutura:** monorepo, flavors, CI e ponte mínima com o Kotlin.
@@ -119,7 +133,7 @@ Veja as decisões no [ADR 0005](docs/adr/0005-painel-web-fonte-rotas-e-layout.md
 - [x] **Fase 3 — Leitura em massa:** Intents do DataWedge, `EventChannel` em lotes e remoção de duplicados.
 - [x] **Fase 4 — Offline:** conferências salvas no Drift e fila de sincronização.
 - [x] **Fase 5 — Painel web:** lista de conferências, filtros e detalhe por sala, com o `_core` compartilhado.
-- [ ] **Fase 6 — Deploy:** Flutter Web no Firebase Hosting ou no GitHub Pages.
+- [x] **Fase 6 — Deploy:** Flutter Web no Firebase Hosting ou no GitHub Pages.
 
 ## Cuidados
 

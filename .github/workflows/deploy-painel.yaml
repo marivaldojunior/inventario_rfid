@@ -1,0 +1,86 @@
+# Fase 6: publica o painel web no GitHub Pages.
+#
+# Por que um workflow separado do CI (ci.yaml), e não um passo a mais nele:
+# - o deploy precisa de permissões que o CI não precisa (`pages: write` e
+#   `id-token: write`). Cada workflow recebe só o que usa;
+# - o deploy só roda na main e só quando o painel ou o `_core` mudam. O CI
+#   roda em todo push e em todo pull request.
+#
+# Antes do primeiro deploy, o GitHub Pages do repositório precisa usar a
+# fonte "GitHub Actions" (Settings > Pages > Build and deployment). Veja o
+# ADR 0006.
+name: Deploy do painel web
+
+on:
+  push:
+    branches: [main]
+    # Só o que entra no build do painel. Uma mudança só no app Android não
+    # publica o painel de novo.
+    paths:
+      - painel_web/**
+      - packages/inventario_rfid_core/**
+      - pubspec.yaml
+      - pubspec.lock
+      - .github/workflows/deploy-painel.yaml
+  # Um botão "Run workflow" na aba Actions, para publicar de novo à mão.
+  workflow_dispatch:
+
+# O GITHUB_TOKEN recebe só estas permissões. O `id-token` serve para o
+# `deploy-pages` provar ao Pages que o artefato veio deste workflow (OIDC),
+# sem uma chave guardada em um secret.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Um deploy de cada vez. `cancel-in-progress: false`: um deploy que já
+# começou termina; o próximo espera. Cancelar no meio pode deixar o site
+# com uma versão parcial.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Gerar o painel
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      # O deploy só publica o que passou nos testes do painel.
+      - name: Testar o painel
+        working-directory: painel_web
+        run: flutter test
+
+      # `--base-href`: a página do projeto fica em
+      # https://<usuario>.github.io/inventario_rfid/, e não na raiz.
+      # O nome do repositório vem do contexto, para o workflow continuar certo
+      # num fork ou com o repositório renomeado.
+      - name: Build do painel
+        working-directory: painel_web
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: painel_web/build/web
+
+  deploy:
+    name: Publicar no GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,6 +1,6 @@
 # inventario_rfid_web
 
-Painel em Flutter Web do App 5. Veja o [README do monorepo](../README.md) e o [ADR 0005](../docs/adr/0005-painel-web-fonte-rotas-e-layout.md).
+Painel em Flutter Web do App 5, publicado em https://marivaldojunior.github.io/inventario_rfid/. Veja o [README do monorepo](../README.md), o [ADR 0005](../docs/adr/0005-painel-web-fonte-rotas-e-layout.md) e o [ADR 0006](../docs/adr/0006-deploy-do-painel-no-github-pages.md) (deploy).
 
 ## Como rodar
 

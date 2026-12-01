@@ -1,12 +1,12 @@
 {
-    "name": "inventario_rfid_web",
-    "short_name": "inventario_rfid_web",
+    "name": "Painel de inventário",
+    "short_name": "Inventário",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#607D8B",
+    "theme_color": "#607D8B",
+    "description": "Painel das conferências de inventário (App 5).",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

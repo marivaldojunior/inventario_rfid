@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -15,21 +15,27 @@
     the `--base-href` argument provided to `flutter build`.
   -->
   <base href="$FLUTTER_BASE_HREF">
+  <!--
+    Fase 6: o deploy no GitHub Pages fica em /inventario_rfid/ (página de
+    projeto), e não na raiz do domínio. O workflow passa
+    `--base-href /inventario_rfid/`; sem isso, o navegador busca o
+    `main.dart.js` em /main.dart.js e o painel abre em branco (404).
+  -->
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Painel das conferências de inventário (App 5).">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="inventario_rfid_web">
+  <meta name="apple-mobile-web-app-title" content="Inventário">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>inventario_rfid_web</title>
+  <title>Painel de inventário</title>
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
