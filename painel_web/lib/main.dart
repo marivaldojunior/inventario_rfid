@@ -39,6 +39,9 @@ GoRouter criarRotas({String localizacaoInicial = '/'}) => GoRouter(
       const NoTransitionPage(child: PainelPage()),
 );
 
+/// A raiz do painel: o tema, o português e as rotas.
+///
+/// É um `StatefulWidget` só para guardar o `GoRouter` (veja o `State`).
 class PainelApp extends StatefulWidget {
   const PainelApp({this.localizacaoInicial = '/', super.key});
 

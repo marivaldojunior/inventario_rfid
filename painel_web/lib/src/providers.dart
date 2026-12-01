@@ -31,6 +31,11 @@ final cargaProvider = FutureProvider<CargaDeConferencias>(
   retry: (_, _) => null,
 );
 
+/// O estado dos filtros da lista.
+///
+/// O filtro fica num `Notifier`, e não no `State` da tela: no layout de 2
+/// painéis, a lista é construída de novo a cada troca de rota, e um estado
+/// local perderia os filtros a cada clique.
 final class FiltroNotifier extends Notifier<FiltroDeConferencias> {
   @override
   FiltroDeConferencias build() => const FiltroDeConferencias();
